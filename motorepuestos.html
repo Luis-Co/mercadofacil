@@ -768,7 +768,10 @@
                 const rec = authData.record || pb.authStore.model;
                 const admin = isAdminUser(rec);
                 if (admin) { try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { } }
-                const hasAny = admin || Boolean(rec && (rec.plan1 || rec.plan2 || rec.plan3 || rec.plan4 || rec.plan_motos || rec.plan_autos));
+                const hasAny = admin || Boolean(rec && (
+                    rec.plan_supermercados || rec.plan_motos || rec.plan_farmacias || rec.plan_autos || rec.plan_tiendas || rec.plan_comercios ||
+                    rec.plan1 || rec.plan2 || rec.plan3 || rec.plan4
+                ));
                 if (!admin && (!hasAny || authData.isNew)) {
                     if (authData.isNew && rec && rec.id) { try { await pb.collection('users').delete(rec.id); } catch (e) { } }
                     pb.authStore.clear();
@@ -1373,7 +1376,49 @@
             renderMotoBasketAndComparison();
         }
 
+        function registrarVisitaMotos() {
+            if (!pb) return;
+            try {
+                if (sessionStorage.getItem('mf_sid_motorepuestos')) return;
+                const sid = 'moto_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+                sessionStorage.setItem('mf_sid_motorepuestos', sid);
+                const u = getCurrentUser();
+                const isMob = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+                const devType = /iPad|Tablet/i.test(navigator.userAgent || '') ? 'Tablet' : (isMob ? 'Móvil' : 'Escritorio');
+                pb.collection('visitor_logs').create({
+                    session_id: sid,
+                    is_logged: Boolean(u),
+                    user_email: u ? (u.email || '') : 'Visitante sin loguear',
+                    user_name: u ? (u.name || u.email || 'Usuario') : 'Anónimo (motorepuestos)',
+                    event_type: 'visita',
+                    details: '[Moto Repuestos] Ingreso a motorepuestos.html',
+                    device_info: `${devType} · ${window.innerWidth}x${window.innerHeight}`,
+                    language: (navigator.language || 'es').slice(0, 5),
+                    referrer: document.referrer || 'store:motorepuestos',
+                    store: 'motorepuestos',
+                    created_at: new Date().toISOString()
+                }).catch(() => { });
+                pb.collection('telemetry_sessions').create({
+                    session_id: sid,
+                    started_at: new Date().toISOString(),
+                    user_id: u ? u.id : '',
+                    user_email: u ? (u.email || '') : '',
+                    is_logged: Boolean(u),
+                    is_admin: isAdminUser(u),
+                    device_type: devType,
+                    viewport: `${window.innerWidth}x${window.innerHeight}`,
+                    language: (navigator.language || 'es').slice(0, 5),
+                    referrer: document.referrer || 'Directo',
+                    page_url: window.location.href,
+                    store: 'motorepuestos',
+                    dwell_seconds: 1,
+                    filter_super: 'Moto Repuestos'
+                }).catch(() => { });
+            } catch (e) { }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            registrarVisitaMotos();
             document.getElementById('motoSearchInput').addEventListener('input', () => {
                 const searchVal = document.getElementById('motoSearchInput').value.trim();
                 const itemSel = document.getElementById('motoItemFilter');

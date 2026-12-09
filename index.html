@@ -312,7 +312,7 @@
                             </div>
                             <div class="mt-5 pt-4 border-t-2 border-vibrant-dark">
                                 <div class="text-3xl font-black text-vibrant-dark mb-3">₡7,000 <span class="text-xs font-bold text-gray-600">/mes</span></div>
-                                <button onclick="window.abrirModalPlanesGlobal('plan1')"
+                                <button onclick="window.abrirModalPlanesGlobal('plan_supermercados')"
                                     class="w-full bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black py-2.5 text-xs uppercase tracking-wider cursor-pointer">
                                     Activar Supermercados
                                 </button>
@@ -358,7 +358,7 @@
                             </div>
                             <div class="mt-5 pt-4 border-t-2 border-vibrant-dark">
                                 <div class="text-3xl font-black text-vibrant-dark mb-3">₡7,000 <span class="text-xs font-bold text-gray-600">/mes</span></div>
-                                <button onclick="window.abrirModalPlanesGlobal('plan3')"
+                                <button onclick="window.abrirModalPlanesGlobal('plan_farmacias')"
                                     class="w-full bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black py-2.5 text-xs uppercase tracking-wider cursor-pointer">
                                     Activar Farmacias
                                 </button>
@@ -540,7 +540,7 @@
                 <div class="grid grid-cols-1 gap-3 text-xs">
                     <label
                         class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-emerald-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan1" data-price="7000"
+                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan_supermercados" data-price="7000"
                             data-name="Plan Supermercados" checked onchange="window.recalcularTotalPlanesGlobal()">
                         <div class="flex-1">
                             <div class="flex items-center justify-between gap-1">
@@ -572,7 +572,7 @@
 
                     <label
                         class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-teal-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan3"
+                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan_farmacias"
                             data-price="7000" data-name="Plan Farmacias"
                             onchange="window.recalcularTotalPlanesGlobal()">
                         <div class="flex-1">
@@ -697,7 +697,8 @@
                 emoji: '🛒',
                 href: 'supermercados.html',
                 status: 'activo',
-                planField: 'plan1',
+                planField: 'plan_supermercados',
+                legacyField: 'plan1',
                 planName: 'Plan Supermercados',
                 priceLabel: '₡7,000/mes',
                 accentBg: 'bg-emerald-50',
@@ -714,6 +715,7 @@
                 href: 'motorepuestos.html',
                 status: 'activo',
                 planField: 'plan_motos',
+                legacyField: null,
                 planName: 'Plan Moto Repuestos',
                 priceLabel: '₡7,000/mes',
                 accentBg: 'bg-amber-50',
@@ -729,7 +731,8 @@
                 emoji: '💊',
                 href: 'farmacias.html',
                 status: 'activo',
-                planField: 'plan3',
+                planField: 'plan_farmacias',
+                legacyField: 'plan3',
                 planName: 'Plan Farmacias',
                 priceLabel: '₡7,000/mes',
                 accentBg: 'bg-teal-50',
@@ -746,6 +749,7 @@
                 href: null,
                 status: 'proximamente',
                 planField: 'plan_autos',
+                legacyField: null,
                 planName: 'Auto Repuestos',
                 priceLabel: '',
                 accentBg: 'bg-gray-50',
@@ -761,7 +765,8 @@
                 emoji: '💻',
                 href: null,
                 status: 'proximamente',
-                planField: 'plan4',
+                planField: 'plan_comercios',
+                legacyField: 'plan4',
                 planName: 'Electrónica & Tech',
                 priceLabel: '',
                 accentBg: 'bg-gray-50',
@@ -777,7 +782,8 @@
                 emoji: '🏪',
                 href: null,
                 status: 'proximamente',
-                planField: 'plan2',
+                planField: 'plan_tiendas',
+                legacyField: 'plan2',
                 planName: 'Tiendas & Ferretería',
                 priceLabel: '',
                 accentBg: 'bg-gray-50',
@@ -825,12 +831,53 @@
             return !isNaN(d.getTime()) && d.getTime() < Date.now();
         }
 
+        const LEGACY_PLAN_MAP = {
+            plan_supermercados: 'plan1',
+            plan_tiendas: 'plan2',
+            plan_farmacias: 'plan3',
+            plan_comercios: 'plan4'
+        };
+
         function userHasModulePlan(u, planField) {
             if (!u) return false;
             if (isAdminUser(u)) return true;
             if (isExpiredUser(u)) return false;
             const v = u[planField];
-            return v === true || v === 'true' || v === 1;
+            if (v === true || v === 'true' || v === 1) return true;
+            const leg = LEGACY_PLAN_MAP[planField];
+            if (leg) {
+                const lv = u[leg];
+                if (lv === true || lv === 'true' || lv === 1) return true;
+            }
+            return false;
+        }
+
+        function registrarVisitaTienda(storeKey, label) {
+            if (!pb) return;
+            try {
+                let sid = sessionStorage.getItem('mf_sid_' + storeKey);
+                if (!sid) {
+                    sid = storeKey + '_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+                    sessionStorage.setItem('mf_sid_' + storeKey, sid);
+                } else {
+                    return; // Ya registrada en esta sesión de pestaña
+                }
+                const u = getCurrentUser();
+                const isMob = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+                pb.collection('visitor_logs').create({
+                    session_id: sid,
+                    is_logged: Boolean(u),
+                    user_email: u ? (u.email || '') : 'Visitante sin loguear',
+                    user_name: u ? (u.name || u.email || 'Usuario') : `Anónimo (${storeKey})`,
+                    event_type: 'visita',
+                    details: `[${label}] Ingreso a ${location.pathname || '/index.html'}`,
+                    device_info: `${isMob ? 'Móvil' : 'Escritorio'} · ${window.innerWidth}x${window.innerHeight}`,
+                    language: (navigator.language || 'es').slice(0, 5),
+                    referrer: document.referrer || `store:${storeKey}`,
+                    store: storeKey,
+                    created_at: new Date().toISOString()
+                }).catch(() => { });
+            } catch (e) { }
         }
 
         function isKnownAdminDevice() {
@@ -892,7 +939,10 @@
                     try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { }
                 }
 
-                const hasAnyPlan = admin || Boolean(rec && (rec.plan1 || rec.plan2 || rec.plan3 || rec.plan4 || rec.plan_motos || rec.plan_autos));
+                const hasAnyPlan = admin || Boolean(rec && (
+                    rec.plan_supermercados || rec.plan_motos || rec.plan_farmacias || rec.plan_autos || rec.plan_tiendas || rec.plan_comercios ||
+                    rec.plan1 || rec.plan2 || rec.plan3 || rec.plan4
+                ));
                 if (!admin && (!hasAnyPlan || authData.isNew)) {
                     if (authData.isNew && rec && rec.id) {
                         try { await pb.collection('users').delete(rec.id); } catch (e) { }
@@ -900,7 +950,7 @@
                     pb.authStore.clear();
                     localStorage.removeItem('pocketbase_auth');
                     renderHubUI();
-                    window.abrirModalPlanesGlobal('plan1', rec ? rec.email : '');
+                    window.abrirModalPlanesGlobal('plan_supermercados', rec ? rec.email : '');
                     return;
                 }
 
@@ -1250,6 +1300,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderHubUI();
             refrescarSesionHub();
+            registrarVisitaTienda('menu_global', 'Menú Global');
             if (isKnownAdminDevice()) {
                 checkPocketBaseHealth().then(h => {
                     if (!h.ok) mostrarAlertaPocketBaseCaido(h.status);

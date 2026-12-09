@@ -1262,13 +1262,13 @@
             try {
                 if (typeof pb !== 'undefined' && pb.authStore && pb.authStore.isValid && pb.authStore.model) {
                     const u = pb.authStore.model;
-                    return Boolean(u.admin === true || u.admin === 'true' || u.admin === 1 || u.plan1 || u.plan2 || u.plan3 || u.plan4);
+                    return Boolean(u.admin === true || u.admin === 'true' || u.admin === 1 || u.plan_supermercados || u.plan1);
                 }
                 const raw = localStorage.getItem('pocketbase_auth');
                 if (raw) {
                     const p = JSON.parse(raw);
                     if (p && p.model) {
-                        return Boolean(p.model.admin === true || p.model.admin === 'true' || p.model.admin === 1 || p.model.plan1 || p.model.plan2 || p.model.plan3 || p.model.plan4);
+                        return Boolean(p.model.admin === true || p.model.admin === 'true' || p.model.admin === 1 || p.model.plan_supermercados || p.model.plan1);
                     }
                 }
             } catch (e) { }
@@ -4127,6 +4127,12 @@
             if (window.isUserExpired(model)) return false;
 
             return Boolean(
+                model.plan_supermercados === true || model.plan_supermercados === 'true' || model.plan_supermercados === 1 ||
+                model.plan_motos === true || model.plan_motos === 'true' || model.plan_motos === 1 ||
+                model.plan_farmacias === true || model.plan_farmacias === 'true' || model.plan_farmacias === 1 ||
+                model.plan_autos === true || model.plan_autos === 'true' || model.plan_autos === 1 ||
+                model.plan_tiendas === true || model.plan_tiendas === 'true' || model.plan_tiendas === 1 ||
+                model.plan_comercios === true || model.plan_comercios === 'true' || model.plan_comercios === 1 ||
                 model.plan1 === true || model.plan1 === 'true' || model.plan1 === 1 ||
                 model.plan2 === true || model.plan2 === 'true' || model.plan2 === 1 ||
                 model.plan3 === true || model.plan3 === 'true' || model.plan3 === 1 ||
@@ -4135,7 +4141,7 @@
         };
 
         // Verifica si el usuario actual tiene acceso a comparar todos los supermercados
-        // Se permite si es admin O si tiene activo el plan1 (Plan Mercados) en PocketBase Y no ha vencido
+        // Se permite si es admin O si tiene activo plan_supermercados (o legacy plan1) en PocketBase Y no ha vencido
         window.hasAccessToAllSupermarkets = function () {
             if (!pb || !pb.authStore || !pb.authStore.isValid) return false;
             const model = pb.authStore.model;
@@ -4147,6 +4153,7 @@
             // Si venció el plan, se bloquea la comparativa
             if (window.isUserExpired(model)) return false;
 
+            if (model.plan_supermercados === true || model.plan_supermercados === 'true' || model.plan_supermercados === 1) return true;
             if (model.plan1 === true || model.plan1 === 'true' || model.plan1 === 1) return true;
 
             return false;
@@ -4460,7 +4467,11 @@
 
                 // Si NO es admin, verificar planes y vigencia
                 if (!isSuperAdmin) {
-                    const hasPlans = Boolean(userRecord && (userRecord.plan1 || userRecord.plan2 || userRecord.plan3 || userRecord.plan4));
+                    const hasPlans = Boolean(userRecord && (
+                        userRecord.plan_supermercados || userRecord.plan_motos || userRecord.plan_farmacias ||
+                        userRecord.plan_autos || userRecord.plan_tiendas || userRecord.plan_comercios ||
+                        userRecord.plan1 || userRecord.plan2 || userRecord.plan3 || userRecord.plan4
+                    ));
 
                     // 1. Si no tiene ningún plan o es un row auto-creado por OAuth2
                     if (!hasPlans || authData.isNew) {

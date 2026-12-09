@@ -44,6 +44,8 @@
 
     <!-- PocketBase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/pocketbase/dist/pocketbase.umd.js"></script>
+    <!-- Chart.js para gráficos analíticos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
     <style>
         body {
@@ -284,6 +286,14 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <select id="adminStoreFilter" onchange="window.filtrarTablasTelemetria()"
+                        class="bg-vibrant-yellow text-vibrant-dark font-black px-3 py-2 text-xs uppercase border-2 border-white shadow-stitch cursor-pointer">
+                        <option value="todas">🏬 Todas las Tiendas</option>
+                        <option value="supermercados">🛒 Supermercados</option>
+                        <option value="motorepuestos">🏍️ Moto Repuestos</option>
+                        <option value="farmacias">💊 Farmacias</option>
+                        <option value="menu_global">🏠 Menú Global</option>
+                    </select>
                     <button onclick="window.exportarSesionesCSV()"
                         class="bg-vibrant-green hover:bg-emerald-400 text-vibrant-dark font-black px-3.5 py-2 text-xs uppercase border-2 border-white shadow-stitch cursor-pointer flex items-center gap-1.5 transition-all">
                         <span>📥</span> Exportar Sesiones CSV
@@ -338,6 +348,37 @@
                     <div class="text-[10px] font-black uppercase text-gray-500">Origen Principal</div>
                     <div id="telKpiTopReferrer" class="text-sm font-black text-vibrant-dark truncate mt-2">—</div>
                     <div class="text-[10px] text-gray-500 font-bold">Referrer URL</div>
+                </div>
+            </div>
+
+            <!-- GRÁFICOS ANALÍTICOS INTERACTIVOS (Chart.js) -->
+            <div class="p-5 bg-white border-b-2 border-vibrant-dark">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="bg-vibrant-blue text-white text-[10px] font-black px-2 py-0.5 uppercase tracking-wider">📊 Analítica Visual</span>
+                        <h3 class="text-sm sm:text-base font-black uppercase text-vibrant-dark mt-1">Gráficos de Rendimiento, Tiendas e Ingresos</h3>
+                    </div>
+                    <div id="adminMrrSummaryBadge" class="bg-emerald-100 border-2 border-vibrant-dark px-3 py-1.5 text-xs font-black text-emerald-950 shadow-stitch">
+                        💰 MRR Estimado: ₡0 / mes
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-gray-50 border-2 border-vibrant-dark p-4 shadow-stitch">
+                        <div class="text-xs font-black uppercase text-vibrant-dark mb-2">📈 Visitas por Día (Últimos 14 días)</div>
+                        <div class="h-56 relative"><canvas id="chartDailyVisits"></canvas></div>
+                    </div>
+                    <div class="bg-gray-50 border-2 border-vibrant-dark p-4 shadow-stitch">
+                        <div class="text-xs font-black uppercase text-vibrant-dark mb-2">🏬 Distribución de Tráfico por Tienda</div>
+                        <div class="h-56 relative"><canvas id="chartByStore"></canvas></div>
+                    </div>
+                    <div class="bg-gray-50 border-2 border-vibrant-dark p-4 shadow-stitch">
+                        <div class="text-xs font-black uppercase text-vibrant-dark mb-2">🎯 Embudo de Uso & Dispositivos</div>
+                        <div class="h-56 relative"><canvas id="chartFunnelDevices"></canvas></div>
+                    </div>
+                    <div class="bg-gray-50 border-2 border-vibrant-dark p-4 shadow-stitch">
+                        <div class="text-xs font-black uppercase text-vibrant-dark mb-2">💰 Suscripciones Activas por Plan (Clientes)</div>
+                        <div class="h-56 relative"><canvas id="chartPlansRevenue"></canvas></div>
+                    </div>
                 </div>
             </div>
 
@@ -470,12 +511,12 @@
                             class="bg-gray-200 border-b-2 border-vibrant-dark text-[11px] font-black text-vibrant-dark uppercase tracking-wider">
                             <th class="py-3 px-4 border-r border-gray-300">Usuario / Correo</th>
                             <th class="py-3 px-3 border-r border-gray-300">Rol Admin</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center">🛒 Mercados<div class="text-[9px] font-mono text-gray-500">plan1</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center">🛒 Supermercados<div class="text-[9px] font-mono text-gray-500">plan_supermercados</div></th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center bg-amber-100">🏍️ Motos<div class="text-[9px] font-mono text-gray-600">plan_motos</div></th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-emerald-100">💊 Farmacias<div class="text-[9px] font-mono text-gray-600">plan3</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-emerald-100">💊 Farmacias<div class="text-[9px] font-mono text-gray-600">plan_farmacias</div></th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center bg-orange-50 text-gray-500">🚗 Autos<div class="text-[9px] font-mono">plan_autos</div></th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">🏪 Tiendas<div class="text-[9px] font-mono">plan2</div></th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">💻 Comercios<div class="text-[9px] font-mono">plan4</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">🏪 Tiendas<div class="text-[9px] font-mono">plan_tiendas</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">💻 Comercios<div class="text-[9px] font-mono">plan_comercios</div></th>
                             <th class="py-3 px-3 border-r border-gray-300">Vigencia</th>
                             <th class="py-3 px-3 text-right">Acciones</th>
                         </tr>
@@ -507,9 +548,9 @@
 
             <p class="text-xs text-gray-600 font-bold leading-relaxed">
                 Este asistente conectará con tu servidor <strong
-                    class="text-vibrant-dark">https://pb-mercadofacil.webticocr.com</strong> como Superuser y creará
-                automáticamente la colección <strong class="text-vibrant-blue">telemetry_sessions</strong> con las 23
-                métricas requeridas e índice único.
+                    class="text-vibrant-dark">https://pb-mercadofacil.webticocr.com</strong> como Superuser y:
+                <br>• Configurará <strong class="text-vibrant-blue">telemetry_sessions</strong> y <strong>visitor_logs</strong> (con campo <code>store</code> por tienda).
+                <br>• Migrará automáticamente los planes de <code>users</code> a nombres descriptivos (<strong>plan_supermercados, plan_motos, plan_farmacias, plan_autos, plan_tiendas, plan_comercios</strong>), copiando los permisos existentes y limpiando los antiguos <code>plan1</code>–<code>plan4</code>.
             </p>
 
             <div class="space-y-3 bg-gray-50 p-4 border-2 border-vibrant-dark">
@@ -892,7 +933,10 @@
                 viewed_business: Boolean(r.viewed_business === true || r.viewed_business === 1 || r.viewed_business === 'true'),
                 renew_click_at: r.renew_click_at || '',
                 grid_latency_ms: parseInt(r.grid_latency_ms, 10) || 0,
-                grid_latency_avg_ms: parseInt(r.grid_latency_avg_ms, 10) || 0
+                grid_latency_avg_ms: parseInt(r.grid_latency_avg_ms, 10) || 0,
+                store: r.store || '',
+                page_url: r.page_url || '',
+                details: r.details || ''
             };
         }
 
@@ -1017,7 +1061,9 @@
                             viewed_business: evType === 'plan' || (v.details && v.details.includes('plan')),
                             renew_click_at: '',
                             grid_latency_ms: 0,
-                            grid_latency_avg_ms: 0
+                            grid_latency_avg_ms: 0,
+                            store: v.store || '',
+                            details: v.details || ''
                         });
                     }
                 });
@@ -1101,13 +1147,201 @@
             window.renderAdminVisitorLogs();
         };
 
+        // Detectar a qué tienda pertenece una sesión o evento
+        function detectarTiendaRegistro(rec) {
+            if (!rec) return 'supermercados';
+            const explicit = String(rec.store || '').toLowerCase().trim();
+            if (['supermercados', 'motorepuestos', 'farmacias', 'menu_global'].includes(explicit)) return explicit;
+
+            const blob = [
+                rec.page_url, rec.referrer, rec.details, rec.session_id,
+                rec.selected_super, rec.filter_super, rec.user_name
+            ].filter(Boolean).join(' ').toLowerCase();
+
+            if (blob.includes('motorepuestos') || blob.includes('moto repuestos') || blob.includes('moto_')) return 'motorepuestos';
+            if (blob.includes('farmacias') || blob.includes('farma_')) return 'farmacias';
+            if (blob.includes('menu_global') || blob.includes('menú global')) return 'menu_global';
+            return 'supermercados';
+        }
+
+        const adminChartInstances = {};
+
+        function renderAdminCharts(filteredSessions, trafficMatchedAllStores) {
+            if (typeof Chart === 'undefined') return;
+
+            const destroyIfExists = (key) => {
+                if (adminChartInstances[key]) {
+                    try { adminChartInstances[key].destroy(); } catch (e) { }
+                    adminChartInstances[key] = null;
+                }
+            };
+
+            // 1. Visitas por Día (Últimos 14 días)
+            const dayLabels = [];
+            const dayKeys = [];
+            const dayCounts = {};
+            const now = new Date();
+            for (let i = 13; i >= 0; i--) {
+                const d = new Date(now);
+                d.setDate(now.getDate() - i);
+                const key = d.toISOString().slice(0, 10);
+                dayKeys.push(key);
+                dayLabels.push(d.toLocaleDateString('es-CR', { day: '2-digit', month: 'short' }));
+                dayCounts[key] = 0;
+            }
+            filteredSessions.forEach(s => {
+                const dt = new Date(s.started_at || 0);
+                if (!isNaN(dt.getTime())) {
+                    const k = dt.toISOString().slice(0, 10);
+                    if (dayCounts[k] !== undefined) dayCounts[k]++;
+                }
+            });
+
+            destroyIfExists('daily');
+            const cDaily = document.getElementById('chartDailyVisits');
+            if (cDaily) {
+                adminChartInstances.daily = new Chart(cDaily, {
+                    type: 'bar',
+                    data: {
+                        labels: dayLabels,
+                        datasets: [{
+                            label: 'Sesiones',
+                            data: dayKeys.map(k => dayCounts[k]),
+                            backgroundColor: '#2962FF',
+                            borderColor: '#0B0C10',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+
+            // 2. Distribución por Tienda (siempre sobre tráfico sin filtrar por tienda para comparar)
+            const storeCounts = { supermercados: 0, motorepuestos: 0, farmacias: 0, menu_global: 0 };
+            trafficMatchedAllStores.forEach(s => {
+                const st = detectarTiendaRegistro(s);
+                storeCounts[st] = (storeCounts[st] || 0) + 1;
+            });
+
+            destroyIfExists('store');
+            const cStore = document.getElementById('chartByStore');
+            if (cStore) {
+                adminChartInstances.store = new Chart(cStore, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['🛒 Supermercados', '🏍️ Moto Repuestos', '💊 Farmacias', '🏠 Menú Global'],
+                        datasets: [{
+                            data: [storeCounts.supermercados, storeCounts.motorepuestos, storeCounts.farmacias, storeCounts.menu_global],
+                            backgroundColor: ['#2962FF', '#FFD600', '#00E676', '#FF6B35'],
+                            borderColor: '#0B0C10',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right', labels: { boxWidth: 14, font: { weight: 'bold', size: 11 } } } }
+                    }
+                });
+            }
+
+            // 3. Embudo de Uso & Dispositivos
+            const totalS = filteredSessions.length;
+            const usedFilters = filteredSessions.filter(s => (s.filter_history && s.filter_history.length > 0) || (s.search_terms && s.search_terms.length > 0)).length;
+            const usedCart = filteredSessions.filter(s => (s.cart_add_count || 0) > 0 || (s.cart_value || 0) > 0).length;
+            const sawPlans = filteredSessions.filter(s => s.viewed_business).length;
+            const mobileCount = filteredSessions.filter(s => s.device_type === 'Móvil' || s.device_type === 'Tablet').length;
+            const desktopCount = Math.max(0, totalS - mobileCount);
+
+            destroyIfExists('funnel');
+            const cFunnel = document.getElementById('chartFunnelDevices');
+            if (cFunnel) {
+                adminChartInstances.funnel = new Chart(cFunnel, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Sesiones', 'Filtros/Búsq.', 'Canasta', 'Vieron Planes', '📱 Móvil/Tab', '💻 Escritorio'],
+                        datasets: [{
+                            label: 'Cantidad',
+                            data: [totalS, usedFilters, usedCart, sawPlans, mobileCount, desktopCount],
+                            backgroundColor: ['#0B0C10', '#2962FF', '#00E676', '#9333EA', '#FF6B35', '#64748B'],
+                            borderColor: '#0B0C10',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+
+            // 4. Suscripciones Activas e Ingreso Mensual (MRR con tarifa ₡7,000/mes y Promo 3×2)
+            let cntSuper = 0, cntMotos = 0, cntFarma = 0, mrrTotal = 0;
+            (allPocketBaseUsers || []).forEach(u => {
+                const isAdm = Boolean(u.admin === true || u.admin === 'true' || u.admin === 1);
+                if (isAdm) return;
+                const expired = u.expire && new Date(u.expire).getTime() < Date.now();
+                if (expired) return;
+
+                const hasSuper = Boolean(u.plan_supermercados || u.plan1);
+                const hasMotos = Boolean(u.plan_motos);
+                const hasFarma = Boolean(u.plan_farmacias || u.plan3);
+
+                if (hasSuper) cntSuper++;
+                if (hasMotos) cntMotos++;
+                if (hasFarma) cntFarma++;
+
+                const activeCount = (hasSuper ? 1 : 0) + (hasMotos ? 1 : 0) + (hasFarma ? 1 : 0);
+                if (activeCount >= 3) mrrTotal += 14000; // Promo 3×2
+                else mrrTotal += activeCount * 7000;
+            });
+
+            const mrrBadge = document.getElementById('adminMrrSummaryBadge');
+            if (mrrBadge) {
+                mrrBadge.innerText = `💰 MRR Estimado (Clientes Activos): ₡${mrrTotal.toLocaleString('es-CR')} / mes`;
+            }
+
+            destroyIfExists('plans');
+            const cPlans = document.getElementById('chartPlansRevenue');
+            if (cPlans) {
+                adminChartInstances.plans = new Chart(cPlans, {
+                    type: 'bar',
+                    data: {
+                        labels: ['🛒 Supermercados', '🏍️ Moto Repuestos', '💊 Farmacias'],
+                        datasets: [{
+                            label: 'Clientes Activos',
+                            data: [cntSuper, cntMotos, cntFarma],
+                            backgroundColor: ['#2962FF', '#FFD600', '#00E676'],
+                            borderColor: '#0B0C10',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+        }
+
         // 4. Renderizar Telemetría y KPIs
         window.renderAdminTelemetry = function () {
             const tbody = document.getElementById('adminTelemetryTbody');
             const search = (document.getElementById('adminTelemetrySearch')?.value || '').toLowerCase().trim();
             const filterStatus = document.getElementById('adminTelemetryStatusFilter')?.value || 'clientes_todos';
+            const filterStore = document.getElementById('adminStoreFilter')?.value || 'todas';
 
-            let rows = allTelemetrySessions.filter(s => {
+            const trafficFiltered = allTelemetrySessions.filter(s => {
                 const isAdmin = esSesionAdmin(s);
                 if (filterStatus === 'clientes_todos' && isAdmin) return false;
                 if (filterStatus === 'admin_only' && !isAdmin) return false;
@@ -1115,9 +1349,15 @@
                 if (filterStatus === 'anonimos' && (s.is_logged || isAdmin)) return false;
                 if (filterStatus === 'logged' && !s.is_logged) return false;
                 if (filterStatus === 'guest' && s.is_logged) return false;
+                return true;
+            });
+
+            let rows = trafficFiltered.filter(s => {
+                if (filterStore !== 'todas' && detectarTiendaRegistro(s) !== filterStore) return false;
                 if (!search) return true;
                 const blob = [
                     s.session_id, s.user_email, s.location, s.referrer, s.os, s.browser, s.device_type,
+                    detectarTiendaRegistro(s),
                     s.selected_super, s.selected_category, s.cart_last_product,
                     (s.search_terms || []).join(' '),
                     (s.filter_history || []).map(f => `${f.super} ${f.cat}`).join(' ')
@@ -1160,10 +1400,20 @@
             setTxt('telKpiTopLocation', topOf(rows.map(s => s.location)));
             setTxt('telKpiTopReferrer', topOf(rows.map(s => s.referrer)));
 
+            // Actualizar gráficos interactivos con los datos filtrados por tienda y tipo de tráfico
+            renderAdminCharts(rows, trafficFiltered);
+
             if (n === 0) {
                 tbody.innerHTML = `<tr><td colspan="13" class="py-12 text-center text-gray-500 font-bold text-xs">Sin sesiones registradas con estos filtros.</td></tr>`;
                 return;
             }
+
+            const storeBadgeMap = {
+                supermercados: '<span class="inline-block bg-blue-100 text-blue-900 border border-blue-400 px-1.5 py-0.2 text-[9px] font-black uppercase mt-0.5">🛒 Supermercados</span>',
+                motorepuestos: '<span class="inline-block bg-amber-100 text-amber-950 border border-amber-400 px-1.5 py-0.2 text-[9px] font-black uppercase mt-0.5">🏍️ Moto Repuestos</span>',
+                farmacias: '<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-1.5 py-0.2 text-[9px] font-black uppercase mt-0.5">💊 Farmacias</span>',
+                menu_global: '<span class="inline-block bg-orange-100 text-orange-900 border border-orange-400 px-1.5 py-0.2 text-[9px] font-black uppercase mt-0.5">🏠 Menú Global</span>'
+            };
 
             tbody.innerHTML = rows.map(s => {
                 const searchTxt = (s.search_terms || []).slice(0, 3).map(t => typeof t === 'string' ? t : t.term).join(', ');
@@ -1171,12 +1421,14 @@
                 const langTxt = (s.language || 'es').toUpperCase();
                 const filtersTitle = (s.filter_history || []).map(f => `${f.time || ''}: ${f.super || ''} / ${f.cat || ''}`).join('\n');
                 const isAdmin = esSesionAdmin(s);
+                const storeBadge = storeBadgeMap[detectarTiendaRegistro(s)] || storeBadgeMap.supermercados;
 
                 return `
                     <tr class="hover:bg-amber-50/50 transition-colors ${isAdmin ? 'bg-amber-50/30' : ''}">
                         <td class="py-2.5 px-3 border-r border-gray-200 whitespace-nowrap">
                             <div class="font-mono font-bold text-[11px]">${esc(fmtDate(s.started_at))}</div>
                             <div class="text-[9px] text-gray-400 font-mono" title="${esc(s.session_id)}">${esc(s.session_id.slice(0, 10))}…</div>
+                            ${storeBadge}
                         </td>
                         <td class="py-2.5 px-3 border-r border-gray-200 whitespace-nowrap">
                             ${isAdmin
@@ -1270,6 +1522,7 @@
 
             const search = (document.getElementById('adminTelemetrySearch')?.value || '').toLowerCase().trim();
             const filterStatus = document.getElementById('adminTelemetryStatusFilter')?.value || 'clientes_todos';
+            const filterStore = document.getElementById('adminStoreFilter')?.value || 'todas';
 
             let rows = allVisitorLogs.filter(v => {
                 const em = (v.user_email || '').toLowerCase().trim();
@@ -1280,6 +1533,7 @@
                 if (filterStatus === 'admin_only' && !isAdm) return false;
                 if (filterStatus === 'clientes_logueados' && (!isLog || isAdm)) return false;
                 if (filterStatus === 'anonimos' && (isLog || isAdm)) return false;
+                if (filterStore !== 'todas' && detectarTiendaRegistro(v) !== filterStore) return false;
 
                 if (!search) return true;
                 const blob = [
@@ -1466,12 +1720,12 @@
 
             tbody.innerHTML = allPocketBaseUsers.map(u => {
                 const isSuper = Boolean(u.admin === true || u.admin === 'true' || u.admin === 1);
-                const p1 = Boolean(u.plan1);
+                const pSuper = Boolean(u.plan_supermercados !== undefined ? u.plan_supermercados : u.plan1);
                 const pMotos = Boolean(u.plan_motos);
+                const pFarma = Boolean(u.plan_farmacias !== undefined ? u.plan_farmacias : u.plan3);
                 const pAutos = Boolean(u.plan_autos);
-                const p2 = Boolean(u.plan2);
-                const p3 = Boolean(u.plan3);
-                const p4 = Boolean(u.plan4);
+                const pTiendas = Boolean(u.plan_tiendas !== undefined ? u.plan_tiendas : u.plan2);
+                const pComercios = Boolean(u.plan_comercios !== undefined ? u.plan_comercios : u.plan4);
 
                 const pillBtn = (planKey, active) => `
                     <button onclick="window.toggleUserPlan('${u.id}', '${planKey}', ${!active})" class="px-2 py-0.5 text-[10px] font-black border-2 border-vibrant-dark cursor-pointer transition-all ${active ? 'bg-vibrant-green text-vibrant-dark' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}">
@@ -1491,12 +1745,12 @@
                         ? '<span class="bg-amber-300 text-vibrant-dark font-black px-2 py-0.5 text-[10px] border border-vibrant-dark">👑 ADMIN</span>'
                         : '<span class="bg-gray-100 text-gray-600 font-bold px-2 py-0.5 text-[10px] border border-gray-300">CLIENTE</span>'}
                         </td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan1', p1)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan_supermercados', pSuper)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center bg-amber-50/40">${pillBtn('plan_motos', pMotos)}</td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-emerald-50/40">${pillBtn('plan3', p3)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-emerald-50/40">${pillBtn('plan_farmacias', pFarma)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center bg-orange-50/30">${pillBtn('plan_autos', pAutos)}</td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan2', p2)}</td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan4', p4)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan_tiendas', pTiendas)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan_comercios', pComercios)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 whitespace-nowrap">
                             <div class="font-mono text-[11px] font-bold">${u.expire ? esc(fmtDate(u.expire)) : '<span class="text-gray-400">Sin vencimiento</span>'}</div>
                             <button onclick="window.extenderVigencia('${u.id}')" class="text-[10px] text-vibrant-blue font-black hover:underline cursor-pointer">+1 Mes</button>
@@ -1512,13 +1766,27 @@
         }
 
         window.toggleUserPlan = async function (userId, planKey, newStatus) {
+            const legacyMap = {
+                plan_supermercados: 'plan1',
+                plan_tiendas: 'plan2',
+                plan_farmacias: 'plan3',
+                plan_comercios: 'plan4'
+            };
             try {
                 const payload = {};
                 payload[planKey] = newStatus;
-                await pb.collection('users').update(userId, payload);
+                // Si el campo descriptivo aún no ha sido aprovisionado, PocketBase lo ignora; incluimos legacy solo si el usuario aún tiene la columna vieja
                 const u = allPocketBaseUsers.find(x => x.id === userId);
-                if (u) u[planKey] = newStatus;
+                if (u && legacyMap[planKey] && (legacyMap[planKey] in u)) {
+                    payload[legacyMap[planKey]] = newStatus;
+                }
+                await pb.collection('users').update(userId, payload);
+                if (u) {
+                    u[planKey] = newStatus;
+                    if (legacyMap[planKey] && (legacyMap[planKey] in u)) u[legacyMap[planKey]] = newStatus;
+                }
                 renderUsuariosPocketBase();
+                window.renderAdminTelemetry();
             } catch (err) {
                 alert("Error al actualizar plan en PocketBase: " + (err.message || err));
             }
@@ -1736,7 +2004,28 @@
                     });
                 }
 
-                // 3. Asegurar que la colección 'users' tenga los campos plan_motos y plan_autos
+                // 3. Migrar 'users' a nombres descriptivos (plan_supermercados, plan_motos, plan_farmacias, plan_autos, plan_tiendas, plan_comercios)
+                // y asegurar campo 'store' en telemetry_sessions y visitor_logs
+                const ensureStoreField = async (colName) => {
+                    try {
+                        const r = await fetch(`${PB_URL}/api/collections/${colName}`, { headers: { 'Authorization': superToken } });
+                        if (!r.ok) return;
+                        const col = await r.json();
+                        const flds = col.fields || col.schema || [];
+                        if (!flds.some(f => f.name === 'store')) {
+                            const nextFlds = [...flds, { name: 'store', type: 'text', max: 50 }];
+                            await fetch(`${PB_URL}/api/collections/${colName}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': superToken },
+                                body: JSON.stringify(col.fields ? { fields: nextFlds } : { schema: nextFlds })
+                            });
+                        }
+                    } catch (e) { }
+                };
+                await ensureStoreField('telemetry_sessions');
+                await ensureStoreField('visitor_logs');
+
+                statusEl.innerText = "3/4 Migrando nombres de planes en 'users' (plan_supermercados, plan_farmacias, etc.)...";
                 try {
                     const usersColRes = await fetch(`${PB_URL}/api/collections/users`, {
                         headers: { 'Authorization': superToken }
@@ -1744,28 +2033,70 @@
                     if (usersColRes.ok) {
                         const usersCol = await usersColRes.json();
                         const existingFields = usersCol.fields || usersCol.schema || [];
-                        const hasMotos = existingFields.some(f => f.name === 'plan_motos');
-                        const hasAutos = existingFields.some(f => f.name === 'plan_autos');
-                        if (!hasMotos || !hasAutos) {
-                            const updatedFields = [...existingFields];
-                            if (!hasMotos) updatedFields.push({ name: 'plan_motos', type: 'bool' });
-                            if (!hasAutos) updatedFields.push({ name: 'plan_autos', type: 'bool' });
+                        const descriptivePlans = [
+                            'plan_supermercados', 'plan_motos', 'plan_farmacias',
+                            'plan_autos', 'plan_tiendas', 'plan_comercios'
+                        ];
+                        const missingPlans = descriptivePlans.filter(name => !existingFields.some(f => f.name === name));
+
+                        // Paso A: Crear los campos descriptivos que falten
+                        if (missingPlans.length > 0) {
+                            const withNewFields = [...existingFields, ...missingPlans.map(name => ({ name, type: 'bool' }))];
                             await fetch(`${PB_URL}/api/collections/users`, {
                                 method: 'PATCH',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Authorization': superToken
-                                },
-                                body: JSON.stringify(usersCol.fields ? { fields: updatedFields } : { schema: updatedFields })
+                                headers: { 'Content-Type': 'application/json', 'Authorization': superToken },
+                                body: JSON.stringify(usersCol.fields ? { fields: withNewFields } : { schema: withNewFields })
                             });
+                        }
+
+                        // Paso B: Copiar valores existentes de plan1..plan4 -> campos descriptivos en cada usuario
+                        const usersListRes = await fetch(`${PB_URL}/api/collections/users/records?perPage=500`, {
+                            headers: { 'Authorization': superToken }
+                        });
+                        if (usersListRes.ok) {
+                            const usersData = await usersListRes.json();
+                            const items = usersData.items || [];
+                            for (const rec of items) {
+                                const patch = {};
+                                if (rec.plan1 && !rec.plan_supermercados) patch.plan_supermercados = true;
+                                if (rec.plan2 && !rec.plan_tiendas) patch.plan_tiendas = true;
+                                if (rec.plan3 && !rec.plan_farmacias) patch.plan_farmacias = true;
+                                if (rec.plan4 && !rec.plan_comercios) patch.plan_comercios = true;
+                                if (Object.keys(patch).length > 0) {
+                                    await fetch(`${PB_URL}/api/collections/users/records/${rec.id}`, {
+                                        method: 'PATCH',
+                                        headers: { 'Content-Type': 'application/json', 'Authorization': superToken },
+                                        body: JSON.stringify(patch)
+                                    });
+                                }
+                            }
+                        }
+
+                        // Paso C: Eliminar los campos antiguos ambiguos plan1, plan2, plan3, plan4
+                        statusEl.innerText = "4/4 Limpiando columnas antiguas (plan1..plan4) en PocketBase...";
+                        const freshColRes = await fetch(`${PB_URL}/api/collections/users`, {
+                            headers: { 'Authorization': superToken }
+                        });
+                        if (freshColRes.ok) {
+                            const freshCol = await freshColRes.json();
+                            const freshFields = freshCol.fields || freshCol.schema || [];
+                            const legacyNames = new Set(['plan1', 'plan2', 'plan3', 'plan4']);
+                            if (freshFields.some(f => legacyNames.has(f.name))) {
+                                const cleanedFields = freshFields.filter(f => !legacyNames.has(f.name));
+                                await fetch(`${PB_URL}/api/collections/users`, {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json', 'Authorization': superToken },
+                                    body: JSON.stringify(freshCol.fields ? { fields: cleanedFields } : { schema: cleanedFields })
+                                });
+                            }
                         }
                     }
                 } catch (uFieldErr) {
-                    console.warn('No se pudieron verificar campos plan_motos/plan_autos en users:', uFieldErr);
+                    console.warn('Error migrando campos de planes en users:', uFieldErr);
                 }
 
                 statusEl.className = "text-xs font-mono font-bold p-3 border-2 bg-green-50 border-green-500 text-green-900 block";
-                statusEl.innerText = "✅ ¡Colecciones y campos plan_motos / plan_autos en 'users' aprovisionados exitosamente!";
+                statusEl.innerText = "✅ ¡Migración completada! Planes renombrados a plan_supermercados, plan_motos, plan_farmacias, plan_autos, plan_tiendas y plan_comercios.";
                 setTimeout(() => {
                     window.cerrarModalProvisionPB();
                     comprobarColeccionPocketBase();
@@ -1817,12 +2148,12 @@
                     name: name || email.split('@')[0],
                     emailVisibility: true,
                     admin: false,
-                    plan1: p1,
+                    plan_supermercados: p1,
                     plan_motos: pMotos,
+                    plan_farmacias: p3,
                     plan_autos: pAutos,
-                    plan2: p2,
-                    plan3: p3,
-                    plan4: p4,
+                    plan_tiendas: p2,
+                    plan_comercios: p4,
                     expire: expire.toISOString()
                 });
                 alert(`Usuario ${email} registrado exitosamente con vigencia de 1 mes.`);
