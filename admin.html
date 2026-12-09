@@ -115,9 +115,9 @@
             <div class="flex items-center gap-3 text-xs font-bold">
                 <a href="index.html"
                     class="bg-white hover:bg-gray-100 text-vibrant-dark font-black px-3.5 py-2 border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover uppercase tracking-wider flex items-center gap-1.5 transition-all">
-                    <span>⬅</span>
-                    <span class="hidden sm:inline">Volver al Comparador</span>
-                    <span class="sm:hidden">Volver</span>
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Menú Global</span>
+                    <span class="sm:hidden">Menú</span>
                 </a>
 
                 <div id="adminAuthControls" class="flex items-center gap-2">
@@ -471,6 +471,8 @@
                             <th class="py-3 px-4 border-r border-gray-300">Usuario / Correo</th>
                             <th class="py-3 px-3 border-r border-gray-300">Rol Admin</th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Mercados</th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-amber-100">🏍️ Plan Motos</th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-orange-100">🚗 Plan Autos</th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Tiendas</th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Farmacias</th>
                             <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Comercios</th>
@@ -480,7 +482,7 @@
                     </thead>
                     <tbody id="adminUsersTbody" class="divide-y divide-gray-200 bg-white text-xs">
                         <tr>
-                            <td colspan="8" class="py-8 text-center text-gray-500 font-bold">Consultando colección
+                            <td colspan="10" class="py-8 text-center text-gray-500 font-bold">Consultando colección
                                 'users' en PocketBase...</td>
                         </tr>
                     </tbody>
@@ -569,13 +571,17 @@
                     <label class="block font-black uppercase text-gray-700 mb-1">Planes a Activar:</label>
                     <div class="grid grid-cols-2 gap-2 mt-1">
                         <label class="flex items-center gap-2 font-bold"><input id="newUsrPlan1" type="checkbox" checked
-                                class="w-4 h-4"> Mercados</label>
+                                class="w-4 h-4"> 🛒 Mercados</label>
+                        <label class="flex items-center gap-2 font-bold"><input id="newUsrPlanMotos" type="checkbox"
+                                class="w-4 h-4"> 🏍️ Moto Repuestos</label>
+                        <label class="flex items-center gap-2 font-bold"><input id="newUsrPlanAutos" type="checkbox"
+                                class="w-4 h-4"> 🚗 Auto Repuestos</label>
                         <label class="flex items-center gap-2 font-bold"><input id="newUsrPlan2" type="checkbox"
-                                class="w-4 h-4"> Tiendas</label>
+                                class="w-4 h-4"> 🏪 Tiendas</label>
                         <label class="flex items-center gap-2 font-bold"><input id="newUsrPlan3" type="checkbox"
-                                class="w-4 h-4"> Farmacias</label>
+                                class="w-4 h-4"> 💊 Farmacias</label>
                         <label class="flex items-center gap-2 font-bold"><input id="newUsrPlan4" type="checkbox"
-                                class="w-4 h-4"> Comercios</label>
+                                class="w-4 h-4"> 💻 Comercios</label>
                     </div>
                 </div>
             </div>
@@ -1447,20 +1453,22 @@
                 window.renderAdminTelemetry();
                 window.renderAdminVisitorLogs();
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-red-600 font-bold text-xs">Error al cargar usuarios de PocketBase: ${esc(err.message || err)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-red-600 font-bold text-xs">Error al cargar usuarios de PocketBase: ${esc(err.message || err)}</td></tr>`;
             }
         }
 
         function renderUsuariosPocketBase() {
             const tbody = document.getElementById('adminUsersTbody');
             if (!allPocketBaseUsers.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500 font-bold text-xs">No hay usuarios registrados en la colección 'users'.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-gray-500 font-bold text-xs">No hay usuarios registrados en la colección 'users'.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = allPocketBaseUsers.map(u => {
                 const isSuper = Boolean(u.admin === true || u.admin === 'true' || u.admin === 1);
                 const p1 = Boolean(u.plan1);
+                const pMotos = Boolean(u.plan_motos);
+                const pAutos = Boolean(u.plan_autos);
                 const p2 = Boolean(u.plan2);
                 const p3 = Boolean(u.plan3);
                 const p4 = Boolean(u.plan4);
@@ -1484,6 +1492,8 @@
                         : '<span class="bg-gray-100 text-gray-600 font-bold px-2 py-0.5 text-[10px] border border-gray-300">CLIENTE</span>'}
                         </td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan1', p1)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-amber-50/40">${pillBtn('plan_motos', pMotos)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-orange-50/40">${pillBtn('plan_autos', pAutos)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan2', p2)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan3', p3)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan4', p4)}</td>
@@ -1726,12 +1736,41 @@
                     });
                 }
 
+                // 3. Asegurar que la colección 'users' tenga los campos plan_motos y plan_autos
+                try {
+                    const usersColRes = await fetch(`${PB_URL}/api/collections/users`, {
+                        headers: { 'Authorization': superToken }
+                    });
+                    if (usersColRes.ok) {
+                        const usersCol = await usersColRes.json();
+                        const existingFields = usersCol.fields || usersCol.schema || [];
+                        const hasMotos = existingFields.some(f => f.name === 'plan_motos');
+                        const hasAutos = existingFields.some(f => f.name === 'plan_autos');
+                        if (!hasMotos || !hasAutos) {
+                            const updatedFields = [...existingFields];
+                            if (!hasMotos) updatedFields.push({ name: 'plan_motos', type: 'bool' });
+                            if (!hasAutos) updatedFields.push({ name: 'plan_autos', type: 'bool' });
+                            await fetch(`${PB_URL}/api/collections/users`, {
+                                method: 'PATCH',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': superToken
+                                },
+                                body: JSON.stringify(usersCol.fields ? { fields: updatedFields } : { schema: updatedFields })
+                            });
+                        }
+                    }
+                } catch (uFieldErr) {
+                    console.warn('No se pudieron verificar campos plan_motos/plan_autos en users:', uFieldErr);
+                }
+
                 statusEl.className = "text-xs font-mono font-bold p-3 border-2 bg-green-50 border-green-500 text-green-900 block";
-                statusEl.innerText = "✅ ¡Colecciones 'telemetry_sessions' y 'visitor_logs' configuradas y reglas de API actualizadas exitosamente!";
+                statusEl.innerText = "✅ ¡Colecciones y campos plan_motos / plan_autos en 'users' aprovisionados exitosamente!";
                 setTimeout(() => {
                     window.cerrarModalProvisionPB();
                     comprobarColeccionPocketBase();
                     cargarSesionesTelemetria();
+                    cargarUsuariosPocketBase();
                 }, 1500);
 
             } catch (err) {
@@ -1758,6 +1797,8 @@
             const email = document.getElementById('newUsrEmail').value.trim();
             const name = document.getElementById('newUsrName').value.trim();
             const p1 = document.getElementById('newUsrPlan1').checked;
+            const pMotos = document.getElementById('newUsrPlanMotos').checked;
+            const pAutos = document.getElementById('newUsrPlanAutos').checked;
             const p2 = document.getElementById('newUsrPlan2').checked;
             const p3 = document.getElementById('newUsrPlan3').checked;
             const p4 = document.getElementById('newUsrPlan4').checked;
@@ -1777,6 +1818,8 @@
                     emailVisibility: true,
                     admin: false,
                     plan1: p1,
+                    plan_motos: pMotos,
+                    plan_autos: pAutos,
                     plan2: p2,
                     plan3: p3,
                     plan4: p4,

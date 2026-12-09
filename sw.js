@@ -1,7 +1,9 @@
-const CACHE_NAME = 'mercadofacil-pwa-v1';
+const CACHE_NAME = 'mercadofacil-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './supermercados.html',
+  './motorepuestos.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

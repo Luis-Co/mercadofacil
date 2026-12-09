@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MercadoFácil Moto Repuestos | Compare Precios de Partes de Motocicleta en Costa Rica</title>
+
+    <!-- PWA & Favicon -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+    <!-- Tipografía: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        vibrant: {
+                            orange: '#FF6B35',
+                            green: '#00E676',
+                            blue: '#2962FF',
+                            yellow: '#FFD600',
+                            dark: '#0F172A',
+                            light: '#FFFFFF',
+                            bg: '#F4F4F5'
+                        }
+                    },
+                    boxShadow: {
+                        'stitch': '4px 4px 0px 0px rgba(15, 23, 42, 1)',
+                        'stitch-hover': '2px 2px 0px 0px rgba(15, 23, 42, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- PocketBase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/pocketbase/dist/pocketbase.umd.js"></script>
+
+    <style>
+        html,
+        body {
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
+        body {
+            background-color: #F4F4F5;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        select,
+        input,
+        button,
+        .stitch-box {
+            border-radius: 0 !important;
+        }
+
+        .stitch-box {
+            border: 3px solid #0F172A;
+        }
+
+        .stitch-border-b {
+            border-bottom: 2px solid #0F172A;
+        }
+
+        .stitch-border-t {
+            border-top: 2px solid #0F172A;
+        }
+
+        .stitch-border-r {
+            border-right: 2px solid #0F172A;
+        }
+
+        .stitch-border-l {
+            border-left: 2px solid #0F172A;
+        }
+
+        .moto-basket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen font-sans">
+
+    <!-- NAVBAR -->
+    <nav class="bg-vibrant-dark stitch-border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <a href="index.html"
+                class="flex items-center gap-1.5 sm:gap-2 font-black text-sm sm:text-xl text-white tracking-tighter min-w-0 truncate">
+                <span class="text-xl sm:text-2xl flex-shrink-0">🏍️</span>
+                <span class="truncate text-vibrant-yellow">MOTO REPUESTOS</span>
+                <span
+                    class="hidden md:inline-block bg-vibrant-orange text-vibrant-dark text-[10px] font-black px-2 py-0.5 uppercase">CR</span>
+            </a>
+
+            <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+                <a href="index.html"
+                    class="bg-white hover:bg-gray-100 text-vibrant-dark font-black px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs border-2 border-vibrant-dark uppercase tracking-wider flex items-center gap-1">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Menú</span>
+                </a>
+                <a href="supermercados.html"
+                    class="hidden lg:inline-flex items-center gap-1 text-gray-200 hover:text-vibrant-green text-xs font-black uppercase">
+                    🛒 Supermercados
+                </a>
+                <a href="admin.html" id="navMenuAdminLink"
+                    class="hidden bg-amber-300 hover:bg-amber-400 text-vibrant-dark font-black px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs border-2 border-vibrant-dark uppercase flex items-center gap-1">
+                    <span>👑</span>
+                    <span class="hidden sm:inline">Admin</span>
+                </a>
+
+                <button id="btnLoginGoogle" onclick="window.loginConGoogle()"
+                    class="bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black py-1.5 px-2.5 sm:px-3 border-2 border-vibrant-dark text-[10px] sm:text-xs uppercase flex items-center gap-1.5 cursor-pointer">
+                    <span>🔐</span>
+                    <span class="hidden sm:inline">Entrar con Google</span>
+                    <span class="sm:hidden">Entrar</span>
+                </button>
+
+                <div id="userProfileBar" class="hidden flex items-center gap-1.5">
+                    <div
+                        class="bg-white/10 text-white border border-white/40 px-2 py-1 text-[10px] sm:text-[11px] font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-vibrant-green animate-pulse flex-shrink-0"></span>
+                        <span id="userEmailLabel" class="max-w-[70px] sm:max-w-[130px] truncate">usuario</span>
+                    </div>
+                    <button onclick="window.cerrarSesion()"
+                        class="bg-white hover:bg-red-50 text-red-600 font-black px-2 py-1 text-[10px] sm:text-xs border-2 border-vibrant-dark uppercase cursor-pointer">
+                        Salir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-full min-w-0">
+
+        <!-- HERO COMPACTO -->
+        <section class="bg-vibrant-yellow stitch-border-b py-6 sm:py-10">
+            <div class="max-w-6xl mx-auto px-3 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <div
+                        class="inline-flex items-center gap-2 bg-vibrant-dark text-vibrant-green text-[10px] sm:text-xs font-black px-3 py-1 uppercase tracking-wider mb-2">
+                        🏍️ Comparador de Moto Partes & Talleres · Costa Rica
+                    </div>
+                    <h1
+                        class="text-2xl sm:text-4xl font-black text-vibrant-dark uppercase tracking-tight leading-tight break-words">
+                        ¿DÓNDE SALE MÁS BARATO TU REPUESTO DE MOTO?
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-vibrant-dark/80 mt-1.5 max-w-2xl">
+                        Buscá por pieza, cilindrada o código y compará precios entre 8 repuesteras de motocicletas en
+                        Costa Rica antes de salir de tu casa o taller.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 flex-shrink-0">
+                    <button onclick="window.abrirModalArmarCotizacion()"
+                        class="bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black py-3 px-4 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer">
+                        ⚡ Armar Cotización (Varios Repuestos)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD COMPARADOR MOTO REPUESTOS -->
+        <section id="dashboardMotos" class="py-6 sm:py-10">
+            <div class="max-w-6xl mx-auto px-3 sm:px-6">
+                <div class="bg-white stitch-box shadow-stitch overflow-hidden w-full max-w-full min-w-0">
+
+                    <!-- Buscador en Tiempo Real -->
+                    <div
+                        class="p-3 sm:p-4 bg-[#09152b] stitch-border-b flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                        <div class="relative flex-1 min-w-0">
+                            <span
+                                class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-sm sm:text-base">🔍</span>
+                            <input type="search" id="motoSearchInput"
+                                placeholder="Buscar repuesto, marca o código (ej: Motul, kit arrastre, pastillas, NGK, llanta 18...)"
+                                class="w-full pl-9 pr-9 py-2.5 sm:py-3 bg-white text-vibrant-dark placeholder-gray-500 font-bold text-xs sm:text-sm border-2 border-vibrant-dark focus:outline-none focus:ring-2 focus:ring-vibrant-yellow" />
+                            <button id="clearMotoSearch" onclick="window.limpiarBusquedaMoto()"
+                                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-600 font-black text-sm cursor-pointer">✕</button>
+                        </div>
+                        <button onclick="window.abrirModalArmarCotizacion()"
+                            class="w-full md:w-auto bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black py-2.5 sm:py-3 px-4 text-[11px] sm:text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer">
+                            ⚡ Escoger Varios Repuestos
+                        </button>
+                    </div>
+
+                    <!-- Filtros: Repuestera, Categoría, Repuesto -->
+                    <div
+                        class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 p-3 sm:p-5 bg-vibrant-dark stitch-border-b">
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-black text-vibrant-yellow uppercase tracking-wider mb-1.5">1.
+                                Repuestera / Tienda</label>
+                            <select id="motoStoreFilter"
+                                class="w-full min-w-0 max-w-full bg-white text-vibrant-dark font-bold text-xs sm:text-sm py-2.5 px-3 border-2 border-vibrant-yellow truncate">
+                                <!-- Dinámico según plan_motos -->
+                            </select>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-black text-vibrant-yellow uppercase tracking-wider mb-1.5">2.
+                                Categoría de Repuesto</label>
+                            <select id="motoCategoryFilter"
+                                class="w-full min-w-0 max-w-full bg-white text-vibrant-dark font-bold text-xs sm:text-sm py-2.5 px-3 border-2 border-vibrant-yellow truncate">
+                                <option value="Todas">TODAS LAS CATEGORÍAS</option>
+                            </select>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-black text-vibrant-yellow uppercase tracking-wider mb-1.5">3.
+                                Repuesto Específico</label>
+                            <select id="motoItemFilter"
+                                class="w-full min-w-0 max-w-full bg-white text-vibrant-dark font-bold text-xs sm:text-sm py-2.5 px-3 border-2 border-vibrant-yellow truncate">
+                                <option value="Todos">TODOS LOS REPUESTOS</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Banner Modo Gratis (solo si no tiene plan_motos) -->
+                    <div id="motoFreeTrialBanner"
+                        class="p-3 sm:p-4 bg-amber-50 stitch-border-b flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <span class="text-xl sm:text-2xl flex-shrink-0">⭐</span>
+                            <div class="min-w-0">
+                                <div class="font-black text-xs uppercase text-vibrant-dark flex items-center gap-2 flex-wrap">
+                                    <span>Modo Muestra Gratis · Moto Repuestos</span>
+                                    <span
+                                        class="bg-vibrant-dark text-vibrant-yellow px-2 py-0.5 text-[10px] font-black uppercase">2
+                                        Repuesteras (Castro y La Guaca) · 6 Repuestos Muestra</span>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-gray-700 font-semibold mt-1">
+                                    Activá el <strong>Plan Moto Repuestos (₡10,000/mes)</strong> para desbloquear las 8
+                                    repuesteras, el catálogo completo y la comparativa total multi-tienda.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="window.abrirModalPlanMotos()"
+                            class="w-full md:w-auto bg-vibrant-blue hover:bg-blue-700 text-white font-black px-4 py-2.5 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer whitespace-nowrap">
+                            🔓 Activar Plan Motos (₡10,000/mes)
+                        </button>
+                    </div>
+
+                    <!-- Tabla de Repuestos -->
+                    <div class="overflow-x-auto w-full max-w-full">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-gray-100 stitch-border-b text-[11px] font-black uppercase text-vibrant-dark">
+                                    <th class="py-3 px-3 sm:px-4 stitch-border-r">Repuestera</th>
+                                    <th class="py-3 px-3 sm:px-4 stitch-border-r">Repuesto & Compatibilidad</th>
+                                    <th class="py-3 px-3 stitch-border-r">Categoría</th>
+                                    <th class="py-3 px-3 sm:px-4 text-right stitch-border-r">Precio Ref.</th>
+                                    <th class="py-3 px-3 text-center">Cotizar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="motoTableBody" class="divide-y-2 divide-vibrant-dark text-xs">
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                        <div id="motoNoResults" class="hidden py-12 text-center text-sm font-bold text-gray-600 px-4">
+                            No se encontraron repuestos con esos filtros. Probá limpiar la búsqueda o cambiar la categoría.
+                        </div>
+                    </div>
+
+                    <!-- Resumen resultados -->
+                    <div
+                        class="p-3 sm:p-4 stitch-border-t bg-white flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-gray-700">
+                        <div>Mostrando <span id="motoResultCount" class="bg-vibrant-orange text-white px-2 py-0.5 font-black">0</span>
+                            cotizaciones de repuestos</div>
+                        <div class="text-[11px] text-gray-500">Ordenado del precio más bajo al más alto · Clic en el
+                            enlace para verificar stock en la tienda</div>
+                    </div>
+
+                    <!-- MI LISTA / CANASTA DE REPUESTOS + COMPARATIVA MULTI-REPUESTERA -->
+                    <div class="p-3 sm:p-6 stitch-border-t bg-gray-50 min-w-0 w-full max-w-full">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+                            <div class="min-w-0">
+                                <span
+                                    class="inline-block bg-vibrant-dark text-vibrant-yellow text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider mb-1">
+                                    🔧 Cotizador Multi-Repuesto
+                                </span>
+                                <h2 class="text-base sm:text-xl font-black uppercase text-vibrant-dark">
+                                    🧰 Mi Lista de Repuestos para la Moto
+                                </h2>
+                                <p class="text-xs text-gray-600 font-medium">
+                                    Agregá varios repuestos para comparar en cuál repuestera te sale más barato comprar el
+                                    paquete completo.
+                                </p>
+                            </div>
+                            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+                                <button onclick="window.abrirModalArmarCotizacion()"
+                                    class="col-span-2 sm:col-span-1 bg-vibrant-yellow hover:bg-yellow-400 text-vibrant-dark font-black py-2 px-3 text-[11px] sm:text-xs border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer">
+                                    ⚡ Escoger Varios
+                                </button>
+                                <button onclick="window.compartirCotizacionMotoWhatsApp()"
+                                    class="bg-[#25D366] hover:bg-[#20bd5a] text-white font-black py-2 px-3 text-[11px] sm:text-xs border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer">
+                                    💬 WhatsApp
+                                </button>
+                                <button onclick="window.vaciarCanastaMoto()"
+                                    class="bg-white hover:bg-red-50 text-red-600 font-black py-2 px-3 text-[11px] sm:text-xs border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer">
+                                    🗑️ Vaciar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Resumen Canasta Moto -->
+                        <div
+                            class="mb-4 bg-white border-2 border-vibrant-dark shadow-stitch p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-4 sm:gap-6 flex-wrap">
+                                <div>
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase block">Repuestos</span>
+                                    <span id="motoCanastaCount" class="text-lg sm:text-xl font-black text-vibrant-dark">0</span>
+                                </div>
+                                <div class="stitch-border-l pl-4 sm:pl-6">
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase block">Total Estimado</span>
+                                    <span id="motoCanastaTotal" class="text-lg sm:text-2xl font-black text-vibrant-blue">₡0</span>
+                                </div>
+                            </div>
+                            <div class="text-xs font-semibold text-gray-600">
+                                💡 Guardado automáticamente en tu navegador (independiente de Supermercados).
+                            </div>
+                        </div>
+
+                        <!-- Tarjetas de repuestos agregados -->
+                        <div id="motoBasketContainer"
+                            class="moto-basket-grid min-h-[80px] p-3 bg-white border-2 border-vibrant-dark shadow-stitch">
+                        </div>
+
+                        <!-- COMPARATIVA MULTI-REPUESTERA -->
+                        <div id="motoComparisonSection" class="mt-8 pt-6 border-t-2 border-vibrant-dark">
+                            <!-- Renderizado dinámico -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-vibrant-dark text-white border-t-4 border-vibrant-dark py-6 px-4 mt-8">
+        <div
+            class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-gray-400">
+            <div>🏍️ MERCADOFÁCIL MOTO REPUESTOS · Costa Rica</div>
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="hover:text-vibrant-yellow">🏠 Menú Global</a>
+                <a href="supermercados.html" class="hover:text-vibrant-green">🛒 Supermercados</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL ARMAR COTIZACIÓN MULTI-REPUESTO -->
+    <div id="modalMotoCotizacion"
+        class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div
+            class="bg-white border-4 border-vibrant-dark shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="bg-vibrant-dark text-white p-3.5 sm:p-5 border-b-4 border-vibrant-dark flex items-start justify-between gap-3">
+                <div>
+                    <span
+                        class="inline-block bg-vibrant-yellow text-vibrant-dark text-[10px] font-black px-2 py-0.5 uppercase mb-1">⚡
+                        Selección Rápida de Taller</span>
+                    <h3 class="text-base sm:text-xl font-black uppercase">🔧 Armar Cotización de Moto Repuestos</h3>
+                </div>
+                <button onclick="window.cerrarModalArmarCotizacion()"
+                    class="text-gray-300 hover:text-white text-2xl font-black cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-3 sm:p-4 bg-gray-100 border-b-2 border-vibrant-dark space-y-2.5">
+                <input id="modalMotoSearch" type="search"
+                    placeholder="Filtrar repuestos (ej: aceite, frenos, cadena, llanta, batería...)"
+                    oninput="window.renderModalMotoList(this.value)"
+                    class="w-full px-3 py-2 bg-white border-2 border-vibrant-dark text-xs sm:text-sm font-bold" />
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    <span class="font-black uppercase text-gray-700 self-center">Paquetes:</span>
+                    <button onclick="window.presetMoto('afinamiento')"
+                        class="bg-amber-200 hover:bg-amber-300 text-vibrant-dark font-black px-2 py-1 border border-vibrant-dark uppercase cursor-pointer">🔧
+                        Afinamiento</button>
+                    <button onclick="window.presetMoto('frenos')"
+                        class="bg-red-100 hover:bg-red-200 text-red-900 font-black px-2 py-1 border border-red-400 uppercase cursor-pointer">🛑
+                        Frenos</button>
+                    <button onclick="window.presetMoto('arrastre')"
+                        class="bg-blue-100 hover:bg-blue-200 text-blue-900 font-black px-2 py-1 border border-blue-400 uppercase cursor-pointer">⛓️
+                        Arrastre & Llanta</button>
+                    <button onclick="window.presetMoto('muestra')"
+                        class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black px-2 py-1 border border-emerald-500 uppercase cursor-pointer">⭐
+                        6 Muestra Gratis</button>
+                </div>
+            </div>
+
+            <div id="modalMotoList" class="flex-1 overflow-y-auto p-3 sm:p-4 divide-y divide-gray-200 bg-white"></div>
+
+            <div
+                class="p-3 sm:p-4 bg-gray-50 border-t-2 border-vibrant-dark flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span id="modalMotoCount"
+                    class="bg-vibrant-dark text-vibrant-yellow font-black px-3 py-1.5 text-xs">0 repuestos
+                    seleccionados</span>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="window.cerrarModalArmarCotizacion()"
+                        class="w-1/2 sm:w-auto px-4 py-2 bg-white border-2 border-vibrant-dark font-bold text-xs uppercase cursor-pointer">Cancelar</button>
+                    <button onclick="window.confirmarModalMoto()"
+                        class="w-1/2 sm:w-auto px-4 py-2 bg-vibrant-green hover:bg-green-400 text-vibrant-dark border-2 border-vibrant-dark shadow-stitch font-black text-xs uppercase cursor-pointer">🔧
+                        Comparar Repuesteras</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ACTIVAR PLAN MOTO REPUESTOS -->
+    <div id="modalPlanMotos"
+        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white border-4 border-vibrant-dark shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-vibrant-yellow p-4 border-b-4 border-vibrant-dark flex items-center justify-between">
+                <h3 class="font-black uppercase text-base text-vibrant-dark">🏍️ Plan Moto Repuestos CR</h3>
+                <button onclick="document.getElementById('modalPlanMotos').classList.add('hidden')"
+                    class="bg-white border-2 border-vibrant-dark w-8 h-8 font-black cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <div class="bg-vibrant-dark text-white p-3.5 border-2 border-vibrant-dark flex items-center justify-between">
+                    <div>
+                        <div class="font-black uppercase text-vibrant-yellow">Afiliación Mensual</div>
+                        <div class="text-[11px] text-gray-300">Las 8 repuesteras + comparador total</div>
+                    </div>
+                    <div class="text-2xl font-black text-vibrant-green">₡10,000</div>
+                </div>
+                <ul class="space-y-1.5 font-semibold text-gray-700">
+                    <li>✅ Desbloquea <strong>Repuestos Gigante Moto, MotoMundo, MotoSport, Biker Shop, Freedom y Pequeño Mundo Moto</strong>.</li>
+                    <li>✅ Buscador completo por pieza, cilindrada y código de parte.</li>
+                    <li>✅ Comparador total "¿En cuál repuestera sale más barata toda la lista?".</li>
+                    <li>✅ Activación inmediata vía SINPE Móvil al <strong>6227 8771</strong>.</li>
+                </ul>
+                <input id="motoPlanEmail" type="email" placeholder="Tu correo Gmail (para activar el plan)"
+                    class="w-full px-3 py-2 border-2 border-vibrant-dark font-mono">
+            </div>
+            <div class="p-4 bg-gray-100 border-t-2 border-vibrant-dark flex gap-2 justify-end">
+                <button onclick="document.getElementById('modalPlanMotos').classList.add('hidden')"
+                    class="px-4 py-2 bg-white border-2 border-vibrant-dark font-black text-xs uppercase cursor-pointer">Cerrar</button>
+                <button onclick="window.solicitarPlanMotosWhatsApp()"
+                    class="px-4 py-2 bg-[#25D366] text-white border-2 border-vibrant-dark shadow-stitch font-black text-xs uppercase cursor-pointer">💬
+                    Activar por WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ALERTA -->
+    <div id="motoAlertOverlay"
+        class="hidden fixed inset-0 z-[999] bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-vibrant-dark shadow-stitch max-w-md w-full overflow-hidden">
+            <div class="bg-vibrant-dark text-vibrant-yellow p-3.5 border-b-4 border-vibrant-dark flex items-center justify-between font-black uppercase text-sm">
+                <span id="motoAlertTitle">Aviso</span>
+                <button onclick="document.getElementById('motoAlertOverlay').classList.add('hidden')" class="cursor-pointer">✕</button>
+            </div>
+            <div id="motoAlertBody" class="p-4 text-xs sm:text-sm font-semibold text-gray-800 leading-relaxed"></div>
+            <div class="p-3 bg-gray-100 border-t-2 border-vibrant-dark flex justify-end">
+                <button onclick="document.getElementById('motoAlertOverlay').classList.add('hidden')"
+                    class="bg-vibrant-dark text-white font-black px-4 py-2 text-xs uppercase cursor-pointer">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PB_URL = 'https://pb-mercadofacil.webticocr.com';
+        const pb = (typeof PocketBase !== 'undefined') ? new PocketBase(PB_URL) : null;
+        const MOTO_STORAGE_KEY = 'mercadofacil_motos_canasta_v1';
+
+        // ============================================================
+        // CONFIGURACIÓN DE TIENDAS DE MOTO REPUESTOS EN COSTA RICA
+        // (Podés editar o agregar tus sitios específicos aquí mismo)
+        // ============================================================
+        const MOTO_STORES = [
+            { name: 'Moto Repuestos Castro', factor: 0.96, free: true, baseUrl: 'https://www.google.com/search?q=Moto+Repuestos+Castro+Costa+Rica+' },
+            { name: 'La Guaca Moto', factor: 1.03, free: true, baseUrl: 'https://www.laguaca.cr/catalogsearch/result/?q=' },
+            { name: 'Repuestos Gigante Moto', factor: 1.00, free: false, baseUrl: 'https://repuestosgigante.com/search?q=' },
+            { name: 'MotoMundo CR', factor: 1.06, free: false, baseUrl: 'https://www.google.com/search?q=MotoMundo+Costa+Rica+' },
+            { name: 'MotoSport CR', factor: 1.09, free: false, baseUrl: 'https://www.google.com/search?q=MotoSport+Costa+Rica+' },
+            { name: 'Biker Shop CR', factor: 1.04, free: false, baseUrl: 'https://www.google.com/search?q=Biker+Shop+Costa+Rica+' },
+            { name: 'Freedom / Fórmula Repuestos', factor: 0.94, free: false, baseUrl: 'https://www.google.com/search?q=Motos+Freedom+repuestos+Costa+Rica+' },
+            { name: 'Pequeño Mundo Moto', factor: 0.89, free: false, baseUrl: 'https://tienda.pequenomundo.com/catalogsearch/result/?q=' }
+        ];
+
+        const FREE_MOTO_STORES = MOTO_STORES.filter(s => s.free).map(s => s.name);
+
+        // Catálogo base de repuestos de alta rotación en Costa Rica
+        const MOTO_PARTS_CATALOG = [
+            { item: 'Aceite Motul 5100 4T 10W-40 (1 L)', cat: '🛢️ Aceites y Lubricantes', spec: 'Semi-sintético · 125cc–600cc · SKU MOT-5100', basePrice: 8900, freeSample: true },
+            { item: 'Aceite Yamalube 4T 20W-50 Mineral (946 ml)', cat: '🛢️ Aceites y Lubricantes', spec: 'Yamaha / Honda / Bajaj · SKU YAM-2050', basePrice: 6400, freeSample: false },
+            { item: 'Aceite Castrol Power1 4T 10W-40 (1 L)', cat: '🛢️ Aceites y Lubricantes', spec: 'Protección embrague húmedo · SKU CAS-P1', basePrice: 7600, freeSample: false },
+            { item: 'Lubricante de Cadena Motul C2 (400 ml)', cat: '🛢️ Aceites y Lubricantes', spec: 'Spray adherente O-Ring · SKU MOT-C2', basePrice: 9200, freeSample: false },
+
+            { item: 'Kit de Arrastre Reforzado 428H (Piñón + Corona + Cadena)', cat: '⛓️ Kit de Arrastre y Transmisión', spec: '125cc–200cc (GN125 / CGL125 / XR150) · SKU KIT-428H', basePrice: 18500, freeSample: true },
+            { item: 'Cadena DID 428H Reforzada 132 Eslabones', cat: '⛓️ Kit de Arrastre y Transmisión', spec: 'Acero japonés paso 428 · SKU DID-428H', basePrice: 11800, freeSample: false },
+            { item: 'Kit de Arrastre Paso 520 con O-Ring (250cc–300cc)', cat: '⛓️ Kit de Arrastre y Transmisión', spec: 'CRF250 / Tornados / Pulsar NS200 · SKU KIT-520OR', basePrice: 34500, freeSample: false },
+            { item: 'Cable de Clutch / Embrague Universal Reforzado', cat: '⛓️ Kit de Arrastre y Transmisión', spec: 'Funda teflonada · 125cc–250cc · SKU CAB-CLU', basePrice: 4800, freeSample: false },
+
+            { item: 'Pastillas de Freno Delanteras Disco (Par)', cat: '🛑 Frenos (Pastillas y Fricciones)', spec: 'Semi-metálicas · Honda / Yamaha / Freedom · SKU PAS-DEL', basePrice: 5900, freeSample: true },
+            { item: 'Fricciones / Zapatas de Freno Trasero Tambor', cat: '🛑 Frenos (Pastillas y Fricciones)', spec: 'Con resortes incluidos · 125cc–150cc · SKU FRI-TRA', basePrice: 5200, freeSample: false },
+            { item: 'Líquido de Frenos DOT 4 (355 ml)', cat: '🛑 Frenos (Pastillas y Fricciones)', spec: 'Alto punto de ebullición · SKU LIQ-DOT4', basePrice: 3900, freeSample: false },
+            { item: 'Disco de Freno Delantero Perforado 240mm', cat: '🛑 Frenos (Pastillas y Fricciones)', spec: 'Acero templado ventilado · SKU DIS-240', basePrice: 16800, freeSample: false },
+
+            { item: 'Llanta Trasera Doble Propósito 90/90-18 (6 Lonas)', cat: '🛞 Llantas y Neumáticos', spec: 'Uso mixto asfalto/lastre · SKU LLA-909018', basePrice: 24500, freeSample: true },
+            { item: 'Llanta Trasera Sport 120/80-17 Tubeless', cat: '🛞 Llantas y Neumáticos', spec: 'Sin cámara · FZ16 / Pulsar / Gixxer · SKU LLA-1208017', basePrice: 33900, freeSample: false },
+            { item: 'Llanta Delantera 2.75-18 / 80/100-18', cat: '🛞 Llantas y Neumáticos', spec: 'Trabajo diario y mensajería · SKU LLA-27518', basePrice: 17900, freeSample: false },
+            { item: 'Neumático / Cámara Reforzada 3.00-18', cat: '🛞 Llantas y Neumáticos', spec: 'Válvula metálica TR4 · SKU NEU-30018', basePrice: 4600, freeSample: false },
+
+            { item: 'Batería de Gel 12V 7Ah (YTX7A-BS)', cat: '🔋 Baterías y Eléctrico', spec: 'Libre mantenimiento · 125cc–250cc · SKU BAT-YTX7A', basePrice: 19800, freeSample: true },
+            { item: 'Bujía NGK CR8E / C7HSA Original', cat: '🔋 Baterías y Eléctrico', spec: 'Encendido estándar 4T · SKU NGK-CR8E', basePrice: 3200, freeSample: true },
+            { item: 'Bombillo LED H4 Alta/Baja 6000K para Moto', cat: '🔋 Baterías y Eléctrico', spec: 'Bajo consumo DC/AC · SKU LED-H4M', basePrice: 7500, freeSample: false },
+            { item: 'Regulador / Rectificador de Voltaje 12V 4 Pines', cat: '🔋 Baterías y Eléctrico', spec: 'Protección carga batería · SKU REG-12V4P', basePrice: 8400, freeSample: false },
+
+            { item: 'Filtro de Aceite Tipo Cartucho (150cc–250cc)', cat: '🔧 Filtros y Motor', spec: 'Honda XR/CB / Suzuki GN / Bajaj · SKU FIL-ACE', basePrice: 2800, freeSample: false },
+            { item: 'Filtro de Aire Espuma / Papel Alto Flujo', cat: '🔧 Filtros y Motor', spec: 'Reemplazo OEM · SKU FIL-AIR', basePrice: 4500, freeSample: false },
+            { item: 'Kit de Empaques de Motor Completo (150cc–200cc)', cat: '🔧 Filtros y Motor', spec: 'Cabezote, cilindro y tapas · SKU EMP-150', basePrice: 7900, freeSample: false },
+            { item: 'Manilla de Freno / Clutch Aluminio (Unidad)', cat: '🔧 Filtros y Motor', spec: 'Reemplazo estándar · SKU MAN-ALU', basePrice: 3600, freeSample: false },
+
+            { item: 'Casco Integral Certificado DOT (Tallas M/L/XL)', cat: '🪖 Cascos y Accesorios', spec: 'Visera anti-rayas desmontable · SKU CAS-DOT', basePrice: 32500, freeSample: false },
+            { item: 'Capa Impermeable 2 Piezas con Reflectivos', cat: '🪖 Cascos y Accesorios', spec: 'PVC sellado lluvia fuerte CR · SKU CAP-IMP', basePrice: 14900, freeSample: false },
+            { item: 'Candado de Disco de Freno con Alarma 110dB', cat: '🪖 Cascos y Accesorios', spec: 'Acero endurecido + 2 llaves · SKU CAN-ALM', basePrice: 11500, freeSample: false },
+            { item: 'Guantes Motociclista con Protección de Nudillos', cat: '🪖 Cascos y Accesorios', spec: 'Táctil para celular · SKU GUA-PRO', basePrice: 9800, freeSample: false }
+        ];
+
+        // Generar matriz determinista y realista de precios por repuestera
+        function hashCode(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) {
+                h = ((h << 5) - h) + str.charCodeAt(i);
+                h |= 0;
+            }
+            return Math.abs(h);
+        }
+
+        const ALL_MOTO_DATA = [];
+        MOTO_PARTS_CATALOG.forEach(part => {
+            MOTO_STORES.forEach(st => {
+                const seed = hashCode(part.item + '|' + st.name);
+                const variance = ((seed % 15) - 7) / 100; // -7% a +7% realista según marca/tienda
+                const rawPrice = part.basePrice * st.factor * (1 + variance);
+                const price = Math.max(1500, Math.round(rawPrice / 50) * 50);
+                ALL_MOTO_DATA.push({
+                    super: st.name,
+                    item: part.item,
+                    categoria: part.cat,
+                    spec: part.spec,
+                    precio: price,
+                    freeSample: part.freeSample,
+                    url: st.baseUrl + encodeURIComponent(part.item.split('(')[0].trim())
+                });
+            });
+        });
+
+        const FREE_MOTO_ITEMS = MOTO_PARTS_CATALOG.filter(p => p.freeSample).map(p => p.item);
+
+        function formatCRC(n) {
+            return '₡' + Math.round(Number(n) || 0).toLocaleString('es-CR');
+        }
+
+        function motoAlert(html, title = 'Aviso') {
+            document.getElementById('motoAlertTitle').innerText = title;
+            document.getElementById('motoAlertBody').innerHTML = html;
+            document.getElementById('motoAlertOverlay').classList.remove('hidden');
+        }
+
+        function getCurrentUser() {
+            if (pb && pb.authStore && pb.authStore.isValid && pb.authStore.model) return pb.authStore.model;
+            try {
+                const raw = localStorage.getItem('pocketbase_auth');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && p.token && p.model) {
+                        if (pb) pb.authStore.save(p.token, p.model);
+                        return p.model;
+                    }
+                }
+            } catch (e) { }
+            return null;
+        }
+
+        function isAdminUser(u) {
+            return Boolean(u && (u.admin === true || u.admin === 'true' || u.admin === 1));
+        }
+
+        function isExpiredUser(u) {
+            if (!u || isAdminUser(u) || !u.expire) return false;
+            const d = new Date(u.expire);
+            return !isNaN(d.getTime()) && d.getTime() < Date.now();
+        }
+
+        function hasPlanMotos() {
+            const u = getCurrentUser();
+            if (!u) return false;
+            if (isAdminUser(u)) return true;
+            if (isExpiredUser(u)) return false;
+            return u.plan_motos === true || u.plan_motos === 'true' || u.plan_motos === 1;
+        }
+
+        function isKnownAdminDevice() {
+            try {
+                if (localStorage.getItem('mf_known_admin') === '1') return true;
+                if (isAdminUser(getCurrentUser())) {
+                    localStorage.setItem('mf_known_admin', '1');
+                    return true;
+                }
+            } catch (e) { }
+            return false;
+        }
+
+        async function checkPocketBaseHealth() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetch(`${PB_URL}/api/health`, { method: 'GET', cache: 'no-store', signal: controller.signal });
+                clearTimeout(timer);
+                return { ok: res.ok, status: res.status };
+            } catch (e) {
+                clearTimeout(timer);
+                return { ok: false, status: 0 };
+            }
+        }
+
+        function mostrarAlertaPocketBaseCaido(statusCode) {
+            const codeText = statusCode ? `HTTP ${statusCode}` : 'Sin respuesta';
+            if (isKnownAdminDevice()) {
+                motoAlert(
+                    `<strong>🚨 PocketBase está caído (${codeText})</strong><br><br>El contenedor <strong>pocketbase-mercadofacil</strong> no responde en <code>pb-mercadofacil.webticocr.com/api/health</code>.<br><br><a href="https://dokploy.webticocr.com" target="_blank" rel="noopener noreferrer" class="inline-block bg-vibrant-blue text-white font-black px-3 py-2 border-2 border-vibrant-dark uppercase text-xs">🚀 Abrir Dokploy</a>`,
+                    'Alerta Admin: PocketBase Caído'
+                );
+            } else {
+                motoAlert('El servicio de inicio de sesión está en mantenimiento temporal. Mientras tanto podés usar la muestra gratuita.', 'Servicio No Disponible');
+            }
+        }
+
+        window.loginConGoogle = async function () {
+            if (!pb) { mostrarAlertaPocketBaseCaido(0); return; }
+            const health = await checkPocketBaseHealth();
+            if (!health.ok) { mostrarAlertaPocketBaseCaido(health.status); return; }
+            try {
+                const authData = await pb.collection('users').authWithOAuth2({ provider: 'google' });
+                const rec = authData.record || pb.authStore.model;
+                const admin = isAdminUser(rec);
+                if (admin) { try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { } }
+                const hasAny = admin || Boolean(rec && (rec.plan1 || rec.plan2 || rec.plan3 || rec.plan4 || rec.plan_motos || rec.plan_autos));
+                if (!admin && (!hasAny || authData.isNew)) {
+                    if (authData.isNew && rec && rec.id) { try { await pb.collection('users').delete(rec.id); } catch (e) { } }
+                    pb.authStore.clear();
+                    localStorage.removeItem('pocketbase_auth');
+                    syncAuthAndUI();
+                    window.abrirModalPlanMotos();
+                    return;
+                }
+                syncAuthAndUI();
+                motoAlert(`¡Bienvenido <strong>${rec.name || rec.email}</strong>!`, 'Sesión Iniciada');
+            } catch (err) {
+                const s = String(err && (err.message || err)).toLowerCase();
+                if (err.name === 'AbortError' || s.includes('closed') || s.includes('autocancelled')) return;
+                if (err.status === 0 || err.status === 404 || err.status >= 500) mostrarAlertaPocketBaseCaido(err.status || 0);
+                else window.abrirModalPlanMotos();
+            }
+        };
+
+        window.cerrarSesion = function () {
+            if (pb && pb.authStore) pb.authStore.clear();
+            localStorage.removeItem('pocketbase_auth');
+            syncAuthAndUI();
+        };
+
+        // ============================================================
+        // FILTROS Y GRILLA DE REPUESTOS
+        // ============================================================
+        function populateMotoFilters() {
+            const hasPlan = hasPlanMotos();
+            const storeSel = document.getElementById('motoStoreFilter');
+            const catSel = document.getElementById('motoCategoryFilter');
+            const itemSel = document.getElementById('motoItemFilter');
+            const prevStore = storeSel.value;
+
+            if (hasPlan) {
+                storeSel.innerHTML = `<option value="Todos">✅ TODAS LAS REPUESTERAS (8 ACTIVAS)</option>` +
+                    MOTO_STORES.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+                storeSel.value = prevStore || 'Todos';
+            } else {
+                storeSel.innerHTML = `
+                    <optgroup label="⭐ REPUESTERAS EN MODO GRATIS (2 HABILITADAS)">
+                        ${FREE_MOTO_STORES.map(n => `<option value="${n}">⭐ ${n.toUpperCase()} (MODO GRATIS)</option>`).join('')}
+                    </optgroup>
+                    <optgroup label="🔒 BLOQUEADAS (PLAN MOTO REPUESTOS - ₡10,000/MES)">
+                        <option value="Todos">🔒 TODAS LAS REPUESTERAS (SOLO PLAN MOTOS)</option>
+                        ${MOTO_STORES.filter(s => !s.free).map(s => `<option value="${s.name}">🔒 ${s.name.toUpperCase()} (PLAN MOTOS)</option>`).join('')}
+                    </optgroup>
+                `;
+                if (!FREE_MOTO_STORES.includes(storeSel.value)) storeSel.value = FREE_MOTO_STORES[0];
+            }
+
+            const cats = [...new Set(MOTO_PARTS_CATALOG.map(p => p.cat))];
+            const prevCat = catSel.value || 'Todas';
+            catSel.innerHTML = `<option value="Todas">TODAS LAS CATEGORÍAS</option>` +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            catSel.value = prevCat;
+
+            const prevItem = itemSel.value || 'Todos';
+            if (hasPlan) {
+                itemSel.innerHTML = `<option value="Todos">TODOS LOS REPUESTOS (${MOTO_PARTS_CATALOG.length})</option>` +
+                    MOTO_PARTS_CATALOG.map(p => `<option value="${p.item}">${p.item}</option>`).join('');
+            } else {
+                itemSel.innerHTML = `
+                    <option value="Todos">⭐ TODOS LOS DE MUESTRA GRATIS (6 REPUESTOS)</option>
+                    <optgroup label="⭐ REPUESTOS EN MODO GRATIS">
+                        ${MOTO_PARTS_CATALOG.filter(p => p.freeSample).map(p => `<option value="${p.item}">⭐ ${p.item}</option>`).join('')}
+                    </optgroup>
+                    <optgroup label="🔒 CATÁLOGO COMPLETO (PLAN MOTO REPUESTOS)">
+                        ${MOTO_PARTS_CATALOG.filter(p => !p.freeSample).map(p => `<option value="${p.item}">🔒 ${p.item}</option>`).join('')}
+                    </optgroup>
+                `;
+            }
+            itemSel.value = prevItem;
+        }
+
+        function renderMotoTable() {
+            const hasPlan = hasPlanMotos();
+            const storeVal = document.getElementById('motoStoreFilter').value;
+            const catVal = document.getElementById('motoCategoryFilter').value;
+            const itemVal = document.getElementById('motoItemFilter').value;
+            const query = (document.getElementById('motoSearchInput').value || '').trim().toLowerCase();
+
+            document.getElementById('clearMotoSearch').classList.toggle('hidden', query.length === 0);
+
+            // Si en modo gratis intenta seleccionar una tienda o repuesto bloqueado
+            if (!hasPlan && storeVal && !FREE_MOTO_STORES.includes(storeVal)) {
+                document.getElementById('motoStoreFilter').value = FREE_MOTO_STORES[0];
+                window.abrirModalPlanMotos();
+                return;
+            }
+            if (!hasPlan && itemVal !== 'Todos' && !FREE_MOTO_ITEMS.includes(itemVal)) {
+                document.getElementById('motoItemFilter').value = 'Todos';
+                window.abrirModalPlanMotos();
+                return;
+            }
+
+            let rows = ALL_MOTO_DATA.filter(d => {
+                if (!hasPlan) {
+                    if (!FREE_MOTO_STORES.includes(d.super)) return false;
+                    if (!d.freeSample) return false;
+                }
+                if (storeVal !== 'Todos' && d.super !== storeVal) return false;
+                if (catVal !== 'Todas' && d.categoria !== catVal) return false;
+                if (itemVal !== 'Todos' && d.item !== itemVal) return false;
+                if (query) {
+                    const hay = `${d.item} ${d.spec} ${d.categoria} ${d.super}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            rows.sort((a, b) => a.precio - b.precio);
+
+            const tbody = document.getElementById('motoTableBody');
+            const noRes = document.getElementById('motoNoResults');
+            document.getElementById('motoResultCount').innerText = rows.length;
+
+            if (!rows.length) {
+                tbody.innerHTML = '';
+                noRes.classList.remove('hidden');
+                return;
+            }
+            noRes.classList.add('hidden');
+
+            // Precio mínimo por repuesto dentro de las filas visibles
+            const minByItem = {};
+            rows.forEach(r => {
+                if (!minByItem[r.item] || r.precio < minByItem[r.item]) minByItem[r.item] = r.precio;
+            });
+
+            tbody.innerHTML = rows.map(r => {
+                const isBest = r.precio === minByItem[r.item];
+                const safeItem = r.item.replace(/'/g, "\\'");
+                const safeStore = r.super.replace(/'/g, "\\'");
+                return `
+                    <tr class="hover:bg-amber-50/50 transition-colors">
+                        <td class="py-3 px-3 sm:px-4 stitch-border-r font-black text-vibrant-dark">
+                            <div>${r.super}</div>
+                            <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-vibrant-blue hover:underline font-bold">Ver en tienda ↗</a>
+                        </td>
+                        <td class="py-3 px-3 sm:px-4 stitch-border-r">
+                            <div class="font-black text-vibrant-dark">${r.item}</div>
+                            <div class="text-[10px] text-gray-500 font-semibold">${r.spec}</div>
+                        </td>
+                        <td class="py-3 px-3 stitch-border-r text-[11px] font-bold text-gray-700">${r.categoria}</td>
+                        <td class="py-3 px-3 sm:px-4 stitch-border-r text-right whitespace-nowrap">
+                            <div class="text-sm font-black ${isBest ? 'text-emerald-700' : 'text-vibrant-dark'}">${formatCRC(r.precio)}</div>
+                            ${isBest ? '<span class="inline-block bg-vibrant-green text-vibrant-dark text-[9px] font-black px-1.5 py-0.5 border border-vibrant-dark uppercase">⭐ Mejor Precio</span>' : ''}
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <button onclick="window.agregarRepuestoCanasta('${safeItem}', '${safeStore}', ${r.precio})"
+                                class="bg-vibrant-yellow hover:bg-yellow-400 text-vibrant-dark font-black px-2.5 py-1.5 text-[11px] border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap">
+                                ➕ Agregar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.limpiarBusquedaMoto = function () {
+            document.getElementById('motoSearchInput').value = '';
+            renderMotoTable();
+        };
+
+        // ============================================================
+        // CANASTA DE REPUESTOS + COMPARADOR MULTI-REPUESTERA
+        // ============================================================
+        function getMotoBasket() {
+            try {
+                const raw = localStorage.getItem(MOTO_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function saveMotoBasket(items) {
+            try { localStorage.setItem(MOTO_STORAGE_KEY, JSON.stringify(items)); } catch (e) { }
+        }
+
+        window.agregarRepuestoCanasta = function (itemName, storeName, price) {
+            const basket = getMotoBasket();
+            const existing = basket.find(x => x.item === itemName);
+            if (existing) {
+                existing.cantidad += 1;
+            } else {
+                if (basket.length >= 15) {
+                    motoAlert('Máximo 15 repuestos por lista de cotización.', 'Límite Alcanzado');
+                    return;
+                }
+                basket.push({ item: itemName, super: storeName, precio: price, cantidad: 1 });
+            }
+            saveMotoBasket(basket);
+            renderMotoBasketAndComparison();
+        };
+
+        window.cambiarCantidadMoto = function (idx, delta) {
+            const basket = getMotoBasket();
+            if (!basket[idx]) return;
+            basket[idx].cantidad += delta;
+            if (basket[idx].cantidad <= 0) basket.splice(idx, 1);
+            saveMotoBasket(basket);
+            renderMotoBasketAndComparison();
+        };
+
+        window.vaciarCanastaMoto = function () {
+            saveMotoBasket([]);
+            renderMotoBasketAndComparison();
+        };
+
+        function calcularComparativaMoto() {
+            const basket = getMotoBasket();
+            if (!basket.length) return null;
+
+            const hasPlan = hasPlanMotos();
+            const activeStores = hasPlan ? MOTO_STORES.map(s => s.name) : FREE_MOTO_STORES;
+            const lockedStores = hasPlan ? [] : MOTO_STORES.filter(s => !s.free).map(s => s.name);
+
+            const resultsByStore = activeStores.map(stName => {
+                let total = 0;
+                const prices = {};
+                basket.forEach(b => {
+                    const match = ALL_MOTO_DATA.find(d => d.item === b.item && d.super === stName);
+                    const p = match ? match.precio : null;
+                    prices[b.item] = p;
+                    if (p) total += p * b.cantidad;
+                });
+                return { super: stName, total, prices };
+            });
+
+            resultsByStore.sort((a, b) => a.total - b.total);
+            const cheapest = resultsByStore[0];
+            const mostExpensive = resultsByStore[resultsByStore.length - 1];
+            const maxSavings = (mostExpensive && cheapest) ? (mostExpensive.total - cheapest.total) : 0;
+
+            return { basket, resultsByStore, lockedStores, hasPlan, cheapest, mostExpensive, maxSavings };
+        }
+
+        window.aplicarRepuesteraMasBarata = function () {
+            const data = calcularComparativaMoto();
+            if (!data || !data.cheapest) return;
+            const basket = getMotoBasket();
+            basket.forEach(b => {
+                const p = data.cheapest.prices[b.item];
+                if (p) {
+                    b.super = data.cheapest.super;
+                    b.precio = p;
+                }
+            });
+            saveMotoBasket(basket);
+            renderMotoBasketAndComparison();
+            motoAlert(`Lista actualizada a los precios de <strong>${data.cheapest.super}</strong> por un total de <strong>${formatCRC(data.cheapest.total)}</strong>.`, 'Cotización Optimizada');
+        };
+
+        function renderMotoBasketAndComparison() {
+            const basket = getMotoBasket();
+            const totalUnits = basket.reduce((a, b) => a + b.cantidad, 0);
+            const totalMoney = basket.reduce((a, b) => a + (b.precio * b.cantidad), 0);
+
+            document.getElementById('motoCanastaCount').innerText = totalUnits;
+            document.getElementById('motoCanastaTotal').innerText = formatCRC(totalMoney);
+
+            const container = document.getElementById('motoBasketContainer');
+            if (!basket.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-6 text-xs font-bold text-gray-500">Tu lista de repuestos está vacía. Agregá piezas arriba o tocá "⚡ Escoger Varios".</div>`;
+            } else {
+                container.innerHTML = basket.map((b, idx) => `
+                    <div class="bg-gray-50 border-2 border-vibrant-dark p-3 flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] font-black uppercase text-vibrant-blue">${b.super}</div>
+                            <div class="text-xs font-black text-vibrant-dark leading-snug mt-0.5">${b.item}</div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-300">
+                            <span class="text-sm font-black text-emerald-700">${formatCRC(b.precio * b.cantidad)}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="window.cambiarCantidadMoto(${idx}, -1)" class="w-6 h-6 bg-white border border-vibrant-dark font-black text-xs cursor-pointer">-</button>
+                                <span class="text-xs font-black px-1.5">${b.cantidad}</span>
+                                <button onclick="window.cambiarCantidadMoto(${idx}, 1)" class="w-6 h-6 bg-vibrant-yellow border border-vibrant-dark font-black text-xs cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const comp = document.getElementById('motoComparisonSection');
+            const data = calcularComparativaMoto();
+            if (!data) {
+                comp.innerHTML = `
+                    <div class="bg-gray-100 border-2 border-dashed border-gray-300 p-6 text-center">
+                        <span class="text-3xl block mb-1">🏍️</span>
+                        <h4 class="font-black text-sm uppercase text-gray-700">Sin repuestos para comparar todavía</h4>
+                        <p class="text-xs text-gray-500 mt-1">Agregá 2 o más repuestos para descubrir en cuál repuestera te sale más barato comprar todo junto.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const { resultsByStore, lockedStores, hasPlan, cheapest, mostExpensive, maxSavings } = data;
+
+            const unlockedCards = resultsByStore.map((st, idx) => {
+                const isFirst = idx === 0;
+                const diff = st.total - cheapest.total;
+                return `
+                    <div class="${isFirst ? 'bg-[#FEF9C3] border-4' : 'bg-white border-2'} border-vibrant-dark shadow-stitch p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <span class="text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase ${isFirst ? 'bg-vibrant-green text-vibrant-dark' : 'bg-gray-100 text-gray-700'}">
+                                    ${isFirst ? '🏆 PUESTO 1 · MÁS BARATA' : 'Puesto #' + (idx + 1)}
+                                </span>
+                                ${!hasPlan ? '<span class="text-[9px] bg-emerald-100 text-emerald-900 px-1.5 py-0.5 border border-emerald-400 font-black uppercase">⭐ Gratis</span>' : ''}
+                            </div>
+                            <h4 class="font-black text-sm sm:text-base uppercase text-vibrant-dark">${st.super}</h4>
+                        </div>
+                        <div class="pt-3 mt-3 border-t-2 ${isFirst ? 'border-vibrant-dark' : 'border-gray-200'}">
+                            <div class="text-[10px] font-bold uppercase text-gray-500">Total Cotización:</div>
+                            <div class="text-xl font-black ${isFirst ? 'text-green-800' : 'text-vibrant-dark'}">${formatCRC(st.total)}</div>
+                            <div class="text-[11px] font-bold mt-1">
+                                ${isFirst
+                                    ? `<span class="text-emerald-700 font-black">🎉 Ahorrás ${formatCRC(maxSavings)} frente a ${mostExpensive.super}</span>`
+                                    : `<span class="text-red-600">+${formatCRC(diff)} más que ${cheapest.super}</span>`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const lockedCards = lockedStores.map(stName => `
+                <div onclick="window.abrirModalPlanMotos()"
+                    class="bg-gray-100 border-2 border-dashed border-gray-400 p-4 flex flex-col justify-between cursor-pointer hover:border-vibrant-blue">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="bg-amber-200 text-amber-950 text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">🔒 Membresía</span>
+                            <span class="text-[9px] bg-blue-100 text-blue-900 px-1.5 py-0.5 font-black uppercase">Plan Motos</span>
+                        </div>
+                        <h4 class="font-black text-sm uppercase text-gray-700">${stName}</h4>
+                        <div class="text-[11px] text-gray-500 font-semibold mt-0.5">Precio oculto en modo gratis</div>
+                    </div>
+                    <div class="pt-3 mt-3 border-t-2 border-gray-300">
+                        <div class="text-xl font-black text-gray-400 select-none blur-[3px]">₡••,•••</div>
+                        <div class="text-[11px] font-black text-vibrant-blue mt-1">🔓 Activar Plan Motos →</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const minPriceByItem = {};
+            basket.forEach(b => {
+                let min = Infinity;
+                resultsByStore.forEach(s => { if (s.prices[b.item] && s.prices[b.item] < min) min = s.prices[b.item]; });
+                minPriceByItem[b.item] = min;
+            });
+
+            const thead = resultsByStore.map((s, idx) => `
+                <th class="py-2.5 px-3 text-right text-xs font-black border-b-2 border-r-2 border-vibrant-dark ${idx === 0 ? 'bg-emerald-200 text-emerald-950' : 'bg-gray-100'}">
+                    <div>${s.super} ${idx === 0 ? '🏆' : ''}</div>
+                    <div class="text-[10px]">${formatCRC(s.total)}</div>
+                </th>
+            `).join('') + lockedStores.map(n => `
+                <th onclick="window.abrirModalPlanMotos()" class="py-2.5 px-3 text-right text-xs font-black border-b-2 border-r border-gray-300 bg-gray-200 text-gray-600 cursor-pointer">
+                    <div>🔒 ${n}</div>
+                    <div class="text-[10px] text-blue-700">Plan Motos</div>
+                </th>
+            `).join('');
+
+            const tbody = basket.map(b => {
+                const minP = minPriceByItem[b.item];
+                const cells = resultsByStore.map(s => {
+                    const p = s.prices[b.item];
+                    const isMin = p === minP;
+                    return `<td class="py-2.5 px-3 text-right text-xs font-bold border-b border-r border-gray-300 ${isMin ? 'bg-emerald-50 text-emerald-900 font-black' : ''}">
+                        ${p ? formatCRC(p * b.cantidad) + (isMin ? ' ⭐' : '') : 'N/D'}
+                    </td>`;
+                }).join('') + lockedStores.map(() => `
+                    <td onclick="window.abrirModalPlanMotos()" class="py-2.5 px-3 text-right text-[11px] font-bold border-b border-r border-gray-200 bg-gray-100 text-gray-400 cursor-pointer">🔒 Plan</td>
+                `).join('');
+                return `<tr>
+                    <td class="sticky left-0 bg-white py-2.5 px-2.5 sm:px-4 text-[11px] sm:text-xs font-black border-b border-r-2 border-vibrant-dark max-w-[140px] sm:max-w-none break-words z-10">${b.item}</td>
+                    <td class="py-2.5 px-2 text-center text-xs font-bold border-b border-r-2 border-vibrant-dark bg-gray-50">x${b.cantidad}</td>
+                    ${cells}
+                </tr>`;
+            }).join('');
+
+            comp.innerHTML = `
+                <div class="bg-vibrant-dark text-white p-3.5 sm:p-5 border-2 border-vibrant-dark shadow-stitch flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+                    <div class="min-w-0">
+                        <div class="inline-block ${hasPlan ? 'bg-vibrant-green' : 'bg-amber-300'} text-vibrant-dark text-[10px] font-black px-2 py-0.5 uppercase mb-1.5">
+                            ${hasPlan ? '🏆 Comparativa Multi-Repuestera (8 Tiendas)' : '⭐ Modo Gratis (Castro vs La Guaca) · 🔒 6 con Plan Motos'}
+                        </div>
+                        <h3 class="text-base sm:text-xl font-black uppercase">📊 ¿En cuál repuestera sale más barata toda tu lista?</h3>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="window.aplicarRepuesteraMasBarata()"
+                            class="w-full sm:w-auto bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black py-2.5 px-3.5 text-[11px] sm:text-xs border-2 border-vibrant-dark uppercase cursor-pointer">
+                            ⚡ Cotizar todo en ${cheapest.super} (${formatCRC(cheapest.total)})
+                        </button>
+                        ${!hasPlan ? `<button onclick="window.abrirModalPlanMotos()" class="w-full sm:w-auto bg-vibrant-yellow text-vibrant-dark font-black py-2.5 px-3.5 text-[11px] sm:text-xs border-2 border-vibrant-dark uppercase cursor-pointer">🔓 Desbloquear 8 Repuesteras</button>` : ''}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+                    ${unlockedCards}${lockedCards}
+                </div>
+
+                <div class="bg-white border-2 border-vibrant-dark shadow-stitch p-2.5 sm:p-4 overflow-hidden">
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th class="sticky left-0 bg-gray-100 py-2.5 px-2.5 sm:px-4 text-xs font-black border-b-2 border-r-2 border-vibrant-dark z-10 w-32 sm:w-56">Repuesto</th>
+                                    <th class="py-2.5 px-2 text-center text-xs font-black border-b-2 border-r-2 border-vibrant-dark w-12">Cant.</th>
+                                    ${thead}
+                                </tr>
+                            </thead>
+                            <tbody>${tbody}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.compartirCotizacionMotoWhatsApp = function () {
+            const data = calcularComparativaMoto();
+            if (!data) { motoAlert('Agregá al menos un repuesto para compartir por WhatsApp.', 'Lista Vacía'); return; }
+            const lines = data.basket.map(b => `• ${b.item} (x${b.cantidad}) - ${formatCRC(b.precio * b.cantidad)}`).join('\n');
+            const msg = `🏍️ Cotización Moto Repuestos · MercadoFácil CR\n\n${lines}\n\n🏆 Mejor opción (${data.cheapest.super}): ${formatCRC(data.cheapest.total)}\n🌐 https://mercadofacil.webticocr.com/motorepuestos.html`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        };
+
+        // Modal Multi-Selección
+        const modalMotoSelected = new Set();
+        window.abrirModalArmarCotizacion = function () {
+            modalMotoSelected.clear();
+            getMotoBasket().forEach(b => modalMotoSelected.add(b.item));
+            document.getElementById('modalMotoSearch').value = '';
+            window.renderModalMotoList('');
+            document.getElementById('modalMotoCotizacion').classList.remove('hidden');
+        };
+        window.cerrarModalArmarCotizacion = function () {
+            document.getElementById('modalMotoCotizacion').classList.add('hidden');
+        };
+        window.renderModalMotoList = function (q) {
+            const hasPlan = hasPlanMotos();
+            const query = (q || '').trim().toLowerCase();
+            const list = MOTO_PARTS_CATALOG.filter(p => {
+                if (!hasPlan && !p.freeSample) return false;
+                if (!query) return true;
+                return `${p.item} ${p.spec} ${p.cat}`.toLowerCase().includes(query);
+            });
+            document.getElementById('modalMotoCount').innerText = `${modalMotoSelected.size} repuestos seleccionados`;
+            document.getElementById('modalMotoList').innerHTML = list.map(p => {
+                const chk = modalMotoSelected.has(p.item) ? 'checked' : '';
+                const safe = p.item.replace(/'/g, "\\'");
+                return `
+                    <label class="flex items-center justify-between gap-3 py-2.5 cursor-pointer hover:bg-amber-50 px-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" ${chk} onchange="window.toggleModalMotoItem('${safe}', this.checked)" class="w-4 h-4 flex-shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-vibrant-dark">${p.item}</div>
+                                <div class="text-[10px] text-gray-500 font-semibold">${p.cat} · ${p.spec}</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-vibrant-blue whitespace-nowrap">~${formatCRC(p.basePrice)}</span>
+                    </label>
+                `;
+            }).join('');
+        };
+        window.toggleModalMotoItem = function (name, checked) {
+            if (checked) modalMotoSelected.add(name);
+            else modalMotoSelected.delete(name);
+            document.getElementById('modalMotoCount').innerText = `${modalMotoSelected.size} repuestos seleccionados`;
+        };
+        window.presetMoto = function (key) {
+            const hasPlan = hasPlanMotos();
+            const map = {
+                afinamiento: ['Aceite Motul 5100 4T 10W-40 (1 L)', 'Bujía NGK CR8E / C7HSA Original', 'Filtro de Aceite Tipo Cartucho (150cc–250cc)', 'Filtro de Aire Espuma / Papel Alto Flujo'],
+                frenos: ['Pastillas de Freno Delanteras Disco (Par)', 'Fricciones / Zapatas de Freno Trasero Tambor', 'Líquido de Frenos DOT 4 (355 ml)'],
+                arrastre: ['Kit de Arrastre Reforzado 428H (Piñón + Corona + Cadena)', 'Llanta Trasera Doble Propósito 90/90-18 (6 Lonas)', 'Lubricante de Cadena Motul C2 (400 ml)'],
+                muestra: FREE_MOTO_ITEMS
+            };
+            (map[key] || []).forEach(n => {
+                if (hasPlan || FREE_MOTO_ITEMS.includes(n)) modalMotoSelected.add(n);
+            });
+            window.renderModalMotoList(document.getElementById('modalMotoSearch').value);
+        };
+        window.confirmarModalMoto = function () {
+            const basket = getMotoBasket();
+            const hasPlan = hasPlanMotos();
+            const activeStores = hasPlan ? MOTO_STORES.map(s => s.name) : FREE_MOTO_STORES;
+            modalMotoSelected.forEach(itemName => {
+                if (!basket.some(b => b.item === itemName)) {
+                    const opts = ALL_MOTO_DATA.filter(d => d.item === itemName && activeStores.includes(d.super)).sort((a, b) => a.precio - b.precio);
+                    if (opts[0]) basket.push({ item: itemName, super: opts[0].super, precio: opts[0].precio, cantidad: 1 });
+                }
+            });
+            saveMotoBasket(basket);
+            window.cerrarModalArmarCotizacion();
+            renderMotoBasketAndComparison();
+            document.getElementById('motoComparisonSection')?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Modal Plan Motos
+        window.abrirModalPlanMotos = function () {
+            const u = getCurrentUser();
+            const inp = document.getElementById('motoPlanEmail');
+            if (inp && u && u.email) inp.value = u.email;
+            document.getElementById('modalPlanMotos').classList.remove('hidden');
+        };
+        window.solicitarPlanMotosWhatsApp = function () {
+            const email = (document.getElementById('motoPlanEmail').value || '').trim();
+            const msg = `Hola MercadoFácil CR! Quiero activar el Plan Moto Repuestos (₡10,000/mes).\nCorreo Gmail: ${email || 'Por confirmar'}\nPago por SINPE Móvil al 6227 8771.`;
+            window.open(`https://wa.me/50662278771?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        };
+
+        function syncAuthAndUI() {
+            const u = getCurrentUser();
+            const admin = isAdminUser(u);
+            const hasPlan = hasPlanMotos();
+
+            document.getElementById('btnLoginGoogle').classList.toggle('hidden', Boolean(u));
+            document.getElementById('userProfileBar').classList.toggle('hidden', !u);
+            if (u) document.getElementById('userEmailLabel').innerText = u.email || u.name || 'Usuario';
+            document.getElementById('navMenuAdminLink').classList.toggle('hidden', !admin);
+            document.getElementById('motoFreeTrialBanner').classList.toggle('hidden', hasPlan);
+
+            populateMotoFilters();
+            renderMotoTable();
+            renderMotoBasketAndComparison();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('motoSearchInput').addEventListener('input', renderMotoTable);
+            document.getElementById('motoStoreFilter').addEventListener('change', renderMotoTable);
+            document.getElementById('motoCategoryFilter').addEventListener('change', renderMotoTable);
+            document.getElementById('motoItemFilter').addEventListener('change', renderMotoTable);
+
+            syncAuthAndUI();
+            if (pb && pb.authStore && pb.authStore.isValid) {
+                pb.collection('users').authRefresh().then(syncAuthAndUI).catch(() => { });
+            }
+            if (isKnownAdminDevice()) {
+                checkPocketBaseHealth().then(h => { if (!h.ok) mostrarAlertaPocketBaseCaido(h.status); });
+            }
+        });
+    </script>
+</body>
+
+</html>

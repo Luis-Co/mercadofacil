@@ -38,10 +38,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Comparar Precios",
-      "short_name": "Precios",
-      "description": "Consultar precios de la canasta básica en vivo",
-      "url": "./index.html#dashboard",
+      "name": "Supermercados CR",
+      "short_name": "Supermercados",
+      "description": "Comparar precios de canasta básica en 9 supermercados",
+      "url": "./supermercados.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -51,10 +51,10 @@
       ]
     },
     {
-      "name": "Mi Canasta",
-      "short_name": "Canasta",
-      "description": "Ver mi canasta y comparativa multi-almacén",
-      "url": "./index.html#canastaComparisonSection",
+      "name": "Moto Repuestos CR",
+      "short_name": "Motos",
+      "description": "Comparar repuestos y partes de motocicleta en Costa Rica",
+      "url": "./motorepuestos.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
