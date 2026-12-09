@@ -123,6 +123,10 @@
                     class="hidden lg:inline-flex items-center gap-1 text-gray-200 hover:text-vibrant-green text-xs font-black uppercase">
                     🛒 Supermercados
                 </a>
+                <a href="farmacias.html"
+                    class="hidden lg:inline-flex items-center gap-1 text-gray-200 hover:text-vibrant-green text-xs font-black uppercase">
+                    💊 Farmacias
+                </a>
                 <a href="admin.html" id="navMenuAdminLink"
                     class="hidden bg-amber-300 hover:bg-amber-400 text-vibrant-dark font-black px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs border-2 border-vibrant-dark uppercase flex items-center gap-1">
                     <span>👑</span>
@@ -244,15 +248,16 @@
                                         Repuesteras (Castro y La Guaca) · 6 Repuestos Muestra</span>
                                 </div>
                                 <p class="text-[11px] sm:text-xs text-gray-700 font-semibold mt-1">
-                                    Activá el <strong>Plan Moto Repuestos (₡10,000/mes)</strong> para desbloquear las 8
+                                    Activá el <strong>Plan Moto Repuestos (₡7,000/mes)</strong> —o aprovechá la <strong>Promo
+                                        3×2 del primer año</strong> en el Menú Principal— para desbloquear las 8
                                     repuesteras, el catálogo completo y la comparativa total multi-tienda.
                                 </p>
                             </div>
                         </div>
-                        <button onclick="window.abrirModalPlanMotos()"
-                            class="w-full md:w-auto bg-vibrant-blue hover:bg-blue-700 text-white font-black px-4 py-2.5 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer whitespace-nowrap">
-                            🔓 Activar Plan Motos (₡10,000/mes)
-                        </button>
+                        <a href="index.html#planes"
+                            class="w-full md:w-auto text-center bg-vibrant-blue hover:bg-blue-700 text-white font-black px-4 py-2.5 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider whitespace-nowrap">
+                            🔓 Ver Planes (₡7,000/mes)
+                        </a>
                     </div>
 
                     <!-- Tabla de Repuestos -->
@@ -350,14 +355,111 @@
         </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-vibrant-dark text-white border-t-4 border-vibrant-dark py-6 px-4 mt-8">
-        <div
-            class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-gray-400">
-            <div>🏍️ MERCADOFÁCIL MOTO REPUESTOS · Costa Rica</div>
-            <div class="flex items-center gap-4">
-                <a href="index.html" class="hover:text-vibrant-yellow">🏠 Menú Global</a>
-                <a href="supermercados.html" class="hover:text-vibrant-green">🛒 Supermercados</a>
+    <!-- FOOTER GLOBAL UNIFICADO -->
+    <footer class="bg-vibrant-dark text-white stitch-border-t border-vibrant-dark pt-14 pb-8 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-gray-800">
+                <div class="space-y-4">
+                    <a href="index.html" class="flex items-center gap-2.5 font-black text-xl tracking-tight">
+                        <img src="icons/icon-192.png" alt="MercadoFácil" class="w-9 h-9 border border-white/30">
+                        <div>
+                            <div class="text-white leading-none">MERCADO<span class="text-vibrant-orange">FÁCIL</span></div>
+                            <div class="text-[10px] text-vibrant-green tracking-widest uppercase">Costa Rica</div>
+                        </div>
+                    </a>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Plataforma inteligente de comparación de precios en tiempo real para Costa Rica. Ahorrá dinero y
+                        optimizá tus compras cada semana.
+                    </p>
+                    <div
+                        class="inline-flex items-center gap-2 bg-slate-900 border border-gray-700 px-3 py-1.5 text-[11px] font-bold text-gray-300">
+                        <span>🇨🇷 100% Desarrollo Tico</span>
+                        <span class="text-vibrant-green">· En Vivo</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-orange border-b border-gray-800 pb-2 mb-3">
+                        Tiendas & Comparadores
+                    </h4>
+                    <ul class="space-y-2 text-xs font-semibold text-gray-300">
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="supermercados.html" class="hover:text-vibrant-green">→ Supermercados (9 cadenas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="motorepuestos.html" class="hover:text-vibrant-yellow">→ Moto Repuestos (8 tiendas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="farmacias.html" class="hover:text-vibrant-green">→ Farmacias (6 cadenas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 text-gray-500">
+                            <span>→ Auto Repuestos</span>
+                            <span class="bg-gray-800 text-gray-400 border border-gray-700 px-1.5 py-0.5 text-[10px] font-bold">En desarrollo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 text-gray-500">
+                            <span>→ Electrónica & Tiendas</span>
+                            <span class="bg-gray-800 text-gray-400 border border-gray-700 px-1.5 py-0.5 text-[10px] font-bold">En desarrollo</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-green border-b border-gray-800 pb-2 mb-3">
+                        Planes de Acceso
+                    </h4>
+                    <ul class="space-y-2 text-xs font-semibold text-gray-300">
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="index.html#planes" class="hover:text-white">→ Plan Supermercados</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="index.html#planes" class="hover:text-white">→ Plan Moto Repuestos</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="index.html#planes" class="hover:text-white">→ Plan Farmacias</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="pt-1">
+                            <a href="index.html#planes"
+                                class="block bg-amber-300/15 border border-vibrant-yellow text-vibrant-yellow px-2.5 py-1.5 text-[11px] font-black">
+                                🎉 Promo 3×2 (1er Año): 3 tiendas por ₡14,000/mes
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-blue border-b border-gray-800 pb-2 mb-3">
+                        Atención & Pagos
+                    </h4>
+                    <div class="bg-slate-900 border border-gray-700 p-3.5 space-y-2 mb-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase text-gray-400">SINPE Móvil</span>
+                            <span class="bg-vibrant-blue text-white text-[9px] font-black px-2 py-0.5 uppercase">Oficial</span>
+                        </div>
+                        <div class="text-lg font-black text-vibrant-green tracking-wider">6227 8771</div>
+                        <p class="text-[11px] text-gray-400">A nombre de Luis Corea · Activación rápida tras comprobante.</p>
+                    </div>
+                    <a href="https://wa.me/50662278771?text=Hola%20MercadoF%C3%A1cil%2C%20deseo%20informaci%C3%B3n%20sobre%20los%20planes."
+                        target="_blank" rel="noopener noreferrer"
+                        class="block w-full text-center bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black py-2.5 px-4 text-xs uppercase tracking-wider">
+                        💬 Contactar por WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-bold text-gray-400">
+                <div>© 2026 MERCADOFÁCIL · Comparador de precios en Costa Rica.</div>
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <a href="banners.html" class="hover:text-vibrant-yellow">🎨 Banners Publicitarios (FB & WhatsApp)</a>
+                    <span>Desarrollado con pasión por <a href="https://webticocr.com" target="_blank" rel="noopener noreferrer" class="text-vibrant-green hover:underline">webticocr.com</a></span>
+                    <a href="index.html#planes" class="hover:text-white uppercase">Planes</a>
+                    <span class="text-gray-600">COSTA RICA</span>
+                </div>
             </div>
         </div>
     </footer>
@@ -693,7 +795,7 @@
                     <optgroup label="⭐ REPUESTERAS EN MODO GRATIS (2 HABILITADAS)">
                         ${FREE_MOTO_STORES.map(n => `<option value="${n}">⭐ ${n.toUpperCase()} (MODO GRATIS)</option>`).join('')}
                     </optgroup>
-                    <optgroup label="🔒 BLOQUEADAS (PLAN MOTO REPUESTOS - ₡10,000/MES)">
+                    <optgroup label="🔒 BLOQUEADAS (PLAN MOTO REPUESTOS - ₡7,000/MES)">
                         <option value="Todos">🔒 TODAS LAS REPUESTERAS (SOLO PLAN MOTOS)</option>
                         ${MOTO_STORES.filter(s => !s.free).map(s => `<option value="${s.name}">🔒 ${s.name.toUpperCase()} (PLAN MOTOS)</option>`).join('')}
                     </optgroup>
@@ -1173,12 +1275,9 @@
             document.getElementById('motoComparisonSection')?.scrollIntoView({ behavior: 'smooth' });
         };
 
-        // Modal Plan Motos
+        // Redirigir a la sección oficial de Planes en el Menú Principal (tarifa única ₡7,000/mes y promo 3×2)
         window.abrirModalPlanMotos = function () {
-            const u = getCurrentUser();
-            const inp = document.getElementById('motoPlanEmail');
-            if (inp && u && u.email) inp.value = u.email;
-            document.getElementById('modalPlanMotos').classList.remove('hidden');
+            window.location.href = 'index.html#planes';
         };
         window.solicitarPlanMotosWhatsApp = function () {
             const email = (document.getElementById('motoPlanEmail').value || '').trim();

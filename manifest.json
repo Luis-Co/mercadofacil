@@ -62,6 +62,19 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Farmacias CR",
+      "short_name": "Farmacias",
+      "description": "Comparar medicamentos y salud en 6 farmacias de Costa Rica",
+      "url": "./farmacias.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

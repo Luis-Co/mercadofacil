@@ -237,11 +237,11 @@
                         </button>
                         <button onclick="window.filtrarHub('activos', this)"
                             class="hub-filter-btn bg-white hover:bg-gray-100 text-vibrant-dark font-black px-3.5 py-2 text-xs border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap">
-                            ⚡ Disponibles Hoy (2)
+                            ⚡ Disponibles Hoy (3)
                         </button>
                         <button onclick="window.filtrarHub('proximamente', this)"
                             class="hub-filter-btn bg-white hover:bg-gray-100 text-vibrant-dark font-black px-3.5 py-2 text-xs border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap">
-                            🚧 Próximamente (4)
+                            🛠️ En Desarrollo (3)
                         </button>
                     </div>
                     <div class="text-xs font-bold text-gray-600">
@@ -253,6 +253,123 @@
                 <div id="hubModulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <!-- Renderizado dinámicamente por JS -->
                 </div>
+
+                <!-- SECCIÓN DE PRECIOS Y PLANES (ÚNICAMENTE EN EL MENÚ PRINCIPAL) -->
+                <section id="planes" class="mt-12 bg-white stitch-box shadow-stitch-lg p-5 sm:p-8">
+                    <div class="text-center max-w-3xl mx-auto mb-8">
+                        <span
+                            class="inline-block bg-vibrant-blue text-white text-[11px] font-black px-3 py-1 uppercase tracking-widest border-2 border-vibrant-dark shadow-stitch mb-3">
+                            Tarifa Única Transparente · Solo Tiendas Activas
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-vibrant-dark">
+                            PLANES DE ACCESO · <span class="text-vibrant-blue">₡7,000 / MES</span> CADA TIENDA
+                        </h2>
+                        <p class="text-xs sm:text-sm font-semibold text-gray-600 mt-2">
+                            Cada comparador activo cuesta únicamente <strong>₡7,000 al mes</strong>. Activación inmediata
+                            por SINPE Móvil al <strong>6227 8771</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Banner Promo 3x2 Primer Año -->
+                    <div
+                        class="mb-8 bg-gradient-to-r from-vibrant-yellow via-amber-300 to-vibrant-green border-4 border-vibrant-dark shadow-stitch p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <span
+                                class="inline-block bg-vibrant-dark text-vibrant-yellow text-[10px] font-black px-2.5 py-0.5 uppercase tracking-widest mb-1.5">
+                                🎉 OFERTA DE LANZAMIENTO · PRIMER AÑO
+                            </span>
+                            <h3 class="text-lg sm:text-2xl font-black uppercase text-vibrant-dark leading-tight">
+                                ¡CONTRATÁ 3 TIENDAS Y PAGÁ SOLO 2 EL PRIMER AÑO!
+                            </h3>
+                            <p class="text-xs sm:text-sm font-bold text-vibrant-dark/85 mt-1">
+                                Llevate <strong>Supermercados + Moto Repuestos + Farmacias</strong> por solo
+                                <span class="line-through opacity-70">₡21,000</span>
+                                <span class="bg-vibrant-dark text-vibrant-green px-2 py-0.5 font-black">₡14,000 / mes</span>
+                                durante tus primeros 12 meses (ahorrás ₡84,000 en el año).
+                            </p>
+                        </div>
+                        <button onclick="window.abrirModalPlanesGlobal('pack3x2')"
+                            class="w-full md:w-auto bg-vibrant-dark hover:bg-slate-800 text-vibrant-yellow font-black px-5 py-3 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer whitespace-nowrap">
+                            🔥 Activar Pack 3×2 (₡14,000/mes)
+                        </button>
+                    </div>
+
+                    <!-- 3 Tarjetas de Planes Activos -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Plan Supermercados -->
+                        <div class="bg-[#FEF9C3] border-3 border-vibrant-dark shadow-stitch p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="bg-vibrant-orange text-white text-[10px] font-black px-2 py-0.5 uppercase">Activo</span>
+                                    <span class="text-xs font-black text-vibrant-dark">9 Supermercados</span>
+                                </div>
+                                <h3 class="text-xl font-black uppercase text-vibrant-dark">🛒 Plan Supermercados</h3>
+                                <ul class="mt-3 space-y-1.5 text-xs font-semibold text-gray-800">
+                                    <li>✔ Walmart, MásxMenos, Maxi Palí, Palí, Auto Mercado, MegaSuper, Perimercados, PriceSmart y Pequeño Mundo.</li>
+                                    <li>✔ Comparador total de canasta multi-almacén.</li>
+                                    <li>✔ Buscador en vivo + lista por WhatsApp y foto.</li>
+                                </ul>
+                            </div>
+                            <div class="mt-5 pt-4 border-t-2 border-vibrant-dark">
+                                <div class="text-3xl font-black text-vibrant-dark mb-3">₡7,000 <span class="text-xs font-bold text-gray-600">/mes</span></div>
+                                <button onclick="window.abrirModalPlanesGlobal('plan1')"
+                                    class="w-full bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black py-2.5 text-xs uppercase tracking-wider cursor-pointer">
+                                    Activar Supermercados
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Plan Moto Repuestos -->
+                        <div class="bg-amber-50 border-3 border-vibrant-dark shadow-stitch p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="bg-vibrant-dark text-vibrant-yellow text-[10px] font-black px-2 py-0.5 uppercase">Nuevo · Activo</span>
+                                    <span class="text-xs font-black text-vibrant-dark">8 Repuesteras</span>
+                                </div>
+                                <h3 class="text-xl font-black uppercase text-vibrant-dark">🏍️ Plan Moto Repuestos</h3>
+                                <ul class="mt-3 space-y-1.5 text-xs font-semibold text-gray-800">
+                                    <li>✔ Castro, La Guaca, Gigante Moto, MotoMundo, MotoSport, Biker Shop, Freedom y Pequeño Mundo Moto.</li>
+                                    <li>✔ Buscador por pieza, cilindrada o código SKU.</li>
+                                    <li>✔ Cotizador multi-repuesto para talleres y dueños.</li>
+                                </ul>
+                            </div>
+                            <div class="mt-5 pt-4 border-t-2 border-vibrant-dark">
+                                <div class="text-3xl font-black text-vibrant-dark mb-3">₡7,000 <span class="text-xs font-bold text-gray-600">/mes</span></div>
+                                <button onclick="window.abrirModalPlanesGlobal('plan_motos')"
+                                    class="w-full bg-vibrant-dark hover:bg-slate-800 text-vibrant-yellow font-black py-2.5 text-xs uppercase tracking-wider cursor-pointer">
+                                    Activar Moto Repuestos
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Plan Farmacias -->
+                        <div class="bg-emerald-50 border-3 border-vibrant-dark shadow-stitch p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="bg-emerald-700 text-white text-[10px] font-black px-2 py-0.5 uppercase">Nuevo · Activo</span>
+                                    <span class="text-xs font-black text-vibrant-dark">6 Farmacias</span>
+                                </div>
+                                <h3 class="text-xl font-black uppercase text-vibrant-dark">💊 Plan Farmacias</h3>
+                                <ul class="mt-3 space-y-1.5 text-xs font-semibold text-gray-800">
+                                    <li>✔ Fischel, La Bomba, Sucre, Chavarría, Saba y Farmacia Value.</li>
+                                    <li>✔ Medicamentos frecuentes, crónicos y vitaminas.</li>
+                                    <li>✔ Comparador total de receta multi-farmacia.</li>
+                                </ul>
+                            </div>
+                            <div class="mt-5 pt-4 border-t-2 border-vibrant-dark">
+                                <div class="text-3xl font-black text-vibrant-dark mb-3">₡7,000 <span class="text-xs font-bold text-gray-600">/mes</span></div>
+                                <button onclick="window.abrirModalPlanesGlobal('plan3')"
+                                    class="w-full bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black py-2.5 text-xs uppercase tracking-wider cursor-pointer">
+                                    Activar Farmacias
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 text-center text-xs font-bold text-gray-500">
+                        🛠️ <em>Auto Repuestos, Electrónica y Tiendas se encuentran actualmente en creación/desarrollo y no están a la venta todavía.</em>
+                    </div>
+                </section>
 
                 <!-- Banner B2B / Desarrollo a medida -->
                 <div
@@ -286,20 +403,116 @@
         </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-vibrant-dark text-white border-t-4 border-vibrant-dark py-6 px-4">
-        <div
-            class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-gray-400">
-            <div>🇨🇷 MERCADOFÁCIL COSTA RICA · Ecosistema de Comparadores de Precios</div>
-            <div class="flex items-center gap-4">
-                <a href="supermercados.html" class="hover:text-vibrant-green">Supermercados</a>
-                <a href="motorepuestos.html" class="hover:text-vibrant-yellow">Moto Repuestos</a>
-                <a href="banners.html" class="hover:text-white">Publicidad</a>
+    <!-- FOOTER GLOBAL UNIFICADO -->
+    <footer class="bg-vibrant-dark text-white border-t-4 border-vibrant-dark pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-gray-800">
+                <div class="space-y-4">
+                    <a href="index.html" class="flex items-center gap-2.5 font-black text-xl tracking-tight">
+                        <img src="icons/icon-192.png" alt="MercadoFácil" class="w-9 h-9 border border-white/30">
+                        <div>
+                            <div class="text-white leading-none">MERCADO<span class="text-vibrant-orange">FÁCIL</span></div>
+                            <div class="text-[10px] text-vibrant-green tracking-widest uppercase">Costa Rica</div>
+                        </div>
+                    </a>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Plataforma inteligente de comparación de precios en tiempo real para Costa Rica. Ahorrá dinero y
+                        optimizá tus compras cada semana.
+                    </p>
+                    <div
+                        class="inline-flex items-center gap-2 bg-slate-900 border border-gray-700 px-3 py-1.5 text-[11px] font-bold text-gray-300">
+                        <span>🇨🇷 100% Desarrollo Tico</span>
+                        <span class="text-vibrant-green">· En Vivo</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-orange border-b border-gray-800 pb-2 mb-3">
+                        Tiendas & Comparadores
+                    </h4>
+                    <ul class="space-y-2 text-xs font-semibold text-gray-300">
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="supermercados.html" class="hover:text-vibrant-green">→ Supermercados (9 cadenas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="motorepuestos.html" class="hover:text-vibrant-yellow">→ Moto Repuestos (8 tiendas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="farmacias.html" class="hover:text-vibrant-green">→ Farmacias (6 cadenas)</a>
+                            <span class="bg-emerald-950 text-vibrant-green border border-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">Activo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 text-gray-500">
+                            <span>→ Auto Repuestos</span>
+                            <span class="bg-gray-800 text-gray-400 border border-gray-700 px-1.5 py-0.5 text-[10px] font-bold">En desarrollo</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 text-gray-500">
+                            <span>→ Electrónica & Tiendas</span>
+                            <span class="bg-gray-800 text-gray-400 border border-gray-700 px-1.5 py-0.5 text-[10px] font-bold">En desarrollo</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-green border-b border-gray-800 pb-2 mb-3">
+                        Planes de Acceso
+                    </h4>
+                    <ul class="space-y-2 text-xs font-semibold text-gray-300">
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="#planes" class="hover:text-white">→ Plan Supermercados</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="#planes" class="hover:text-white">→ Plan Moto Repuestos</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-2">
+                            <a href="#planes" class="hover:text-white">→ Plan Farmacias</a>
+                            <span class="font-bold text-vibrant-green">₡7,000/mes</span>
+                        </li>
+                        <li class="pt-1">
+                            <a href="#planes"
+                                class="block bg-amber-300/15 border border-vibrant-yellow text-vibrant-yellow px-2.5 py-1.5 text-[11px] font-black">
+                                🎉 Promo 3×2 (1er Año): 3 tiendas por ₡14,000/mes
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-widest text-vibrant-blue border-b border-gray-800 pb-2 mb-3">
+                        Atención & Pagos
+                    </h4>
+                    <div class="bg-slate-900 border border-gray-700 p-3.5 space-y-2 mb-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase text-gray-400">SINPE Móvil</span>
+                            <span class="bg-vibrant-blue text-white text-[9px] font-black px-2 py-0.5 uppercase">Oficial</span>
+                        </div>
+                        <div class="text-lg font-black text-vibrant-green tracking-wider">6227 8771</div>
+                        <p class="text-[11px] text-gray-400">A nombre de Luis Corea · Activación rápida tras comprobante.</p>
+                    </div>
+                    <a href="https://wa.me/50662278771?text=Hola%20MercadoF%C3%A1cil%2C%20deseo%20informaci%C3%B3n%20sobre%20los%20planes."
+                        target="_blank" rel="noopener noreferrer"
+                        class="block w-full text-center bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black py-2.5 px-4 text-xs uppercase tracking-wider">
+                        💬 Contactar por WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-bold text-gray-400">
+                <div>© 2026 MERCADOFÁCIL · Comparador de precios en Costa Rica.</div>
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <a href="banners.html" class="hover:text-vibrant-yellow">🎨 Banners Publicitarios (FB & WhatsApp)</a>
+                    <span>Desarrollado con pasión por <a href="https://webticocr.com" target="_blank" rel="noopener noreferrer" class="text-vibrant-green hover:underline">webticocr.com</a></span>
+                    <a href="#planes" class="hover:text-white uppercase">Planes</a>
+                    <span class="text-gray-600">COSTA RICA</span>
+                </div>
             </div>
         </div>
     </footer>
 
-    <!-- MODAL DE PLANES Y AFILIACIÓN GLOBAL -->
+    <!-- MODAL DE PLANES Y AFILIACIÓN GLOBAL (SOLO TIENDAS ACTIVAS · ₡7,000/MES · PROMO 3x2) -->
     <div id="modalPlanesGlobal"
         class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white border-4 border-vibrant-dark shadow-2xl w-full max-w-2xl overflow-hidden">
@@ -308,114 +521,89 @@
                 <div>
                     <h3 class="text-lg sm:text-xl font-black uppercase text-vibrant-dark">🚀 Activá tus Afiliaciones en
                         MercadoFácil</h3>
-                    <p class="text-xs font-bold text-vibrant-dark/80">Elegí los rubros que querés desbloquear con tu
-                        cuenta de Google</p>
+                    <p class="text-xs font-bold text-vibrant-dark/80">₡7,000/mes cada tienda · 🎉 Contratá las 3 y pagá
+                        solo 2 el primer año</p>
                 </div>
                 <button onclick="window.cerrarModalPlanesGlobal()"
                     class="bg-white border-2 border-vibrant-dark w-9 h-9 font-black text-lg cursor-pointer hover:bg-red-100">✕</button>
             </div>
 
             <div class="p-4 sm:p-5 space-y-4 max-h-[72vh] overflow-y-auto">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="bg-amber-100 border-2 border-vibrant-dark p-3 text-xs font-bold text-vibrant-dark flex items-center justify-between gap-2 flex-wrap">
+                    <span>🎉 <strong>PROMO 3×2 (PRIMER AÑO):</strong> Si marcás las 3 tiendas activas, solo pagás <strong>₡14,000/mes</strong> (en vez de ₡21,000/mes).</span>
+                    <button type="button" onclick="window.seleccionarPack3x2()"
+                        class="bg-vibrant-dark text-vibrant-yellow font-black px-2.5 py-1 text-[10px] uppercase cursor-pointer">
+                        Marcar las 3
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 text-xs">
                     <label
                         class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-emerald-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan1" data-price="5000"
+                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan1" data-price="7000"
                             data-name="Plan Supermercados" checked onchange="window.recalcularTotalPlanesGlobal()">
                         <div class="flex-1">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">🛒 Supermercados</span>
+                                <span class="font-black uppercase">🛒 Plan Supermercados</span>
                                 <span
-                                    class="bg-vibrant-green px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡5,000</span>
+                                    class="bg-vibrant-green px-2 py-0.5 font-black text-[11px] border border-vibrant-dark">₡7,000/mes</span>
                             </div>
-                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">9 supermercados + comparador total
-                                de canasta</div>
+                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">9 supermercados (Walmart, MásxMenos,
+                                Maxi Palí, Palí, Auto Mercado, MegaSuper, Perimercados, PriceSmart, Pequeño Mundo) +
+                                comparador total de canasta.</div>
                         </div>
                     </label>
 
                     <label
                         class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-amber-50 cursor-pointer">
                         <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan_motos"
-                            data-price="10000" data-name="Plan Moto Repuestos"
+                            data-price="7000" data-name="Plan Moto Repuestos"
                             onchange="window.recalcularTotalPlanesGlobal()">
                         <div class="flex-1">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">🏍️ Moto Repuestos</span>
+                                <span class="font-black uppercase">🏍️ Plan Moto Repuestos</span>
                                 <span
-                                    class="bg-vibrant-yellow px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡10,000</span>
+                                    class="bg-vibrant-yellow px-2 py-0.5 font-black text-[11px] border border-vibrant-dark">₡7,000/mes</span>
                             </div>
                             <div class="text-[11px] text-gray-600 font-medium mt-0.5">8 repuesteras de moto CR +
-                                cotizador multi-tienda</div>
+                                buscador por código y cotizador multi-tienda.</div>
                         </div>
                     </label>
 
                     <label
-                        class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-orange-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan_autos"
-                            data-price="15000" data-name="Plan Auto Repuestos"
-                            onchange="window.recalcularTotalPlanesGlobal()">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">🚗 Auto Repuestos</span>
-                                <span
-                                    class="bg-vibrant-orange text-white px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡15,000</span>
-                            </div>
-                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">Acceso anticipado: Guacamaya,
-                                Gigante, La Guaca y más</div>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-gray-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan2"
-                            data-price="10000" data-name="Plan Tiendas" onchange="window.recalcularTotalPlanesGlobal()">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">🏪 Tiendas</span>
-                                <span
-                                    class="bg-gray-200 px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡10,000</span>
-                            </div>
-                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">Abarrotes, mini-súpers y
-                                distribuidores</div>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-gray-50 cursor-pointer">
+                        class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-teal-50 cursor-pointer">
                         <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan3"
-                            data-price="15000" data-name="Plan Farmacias"
+                            data-price="7000" data-name="Plan Farmacias"
                             onchange="window.recalcularTotalPlanesGlobal()">
                         <div class="flex-1">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">💊 Farmacias</span>
+                                <span class="font-black uppercase">💊 Plan Farmacias</span>
                                 <span
-                                    class="bg-gray-200 px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡15,000</span>
+                                    class="bg-emerald-600 text-white px-2 py-0.5 font-black text-[11px] border border-vibrant-dark">₡7,000/mes</span>
                             </div>
-                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">Fischel, Sucre, La Bomba y salud
-                            </div>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-2.5 p-3 border-2 border-vibrant-dark bg-gray-50 cursor-pointer">
-                        <input type="checkbox" class="hub-plan-check w-4 h-4 mt-0.5" data-plan="plan4"
-                            data-price="20000" data-name="Plan Comercios & Tech"
-                            onchange="window.recalcularTotalPlanesGlobal()">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="font-black uppercase">💻 Electrónica</span>
-                                <span
-                                    class="bg-vibrant-blue text-white px-1.5 py-0.5 font-black text-[11px] border border-vibrant-dark">₡20,000</span>
-                            </div>
-                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">Intelec, Extremetech, Gollo, Monge
-                                y Siman</div>
+                            <div class="text-[11px] text-gray-600 font-medium mt-0.5">6 cadenas de farmacias (Fischel, La
+                                Bomba, Sucre, Chavarría, Saba, Value) + comparador de receta.</div>
                         </div>
                     </label>
                 </div>
 
-                <div class="bg-vibrant-dark text-white p-3.5 border-2 border-vibrant-dark flex items-center justify-between">
+                <div class="bg-gray-100 border border-gray-300 p-2.5 text-[11px] font-semibold text-gray-600">
+                    🛠️ <strong>En desarrollo (aún no a la venta):</strong> Auto Repuestos, Electrónica & Comercios y
+                    Tiendas & Abarrotes.
+                </div>
+
+                <div class="bg-vibrant-dark text-white p-3.5 border-2 border-vibrant-dark flex items-center justify-between gap-2 flex-wrap">
                     <div>
                         <div class="text-[10px] uppercase font-black text-gray-400">Total mensual seleccionado</div>
-                        <div id="hubPlanesCountText" class="text-xs font-bold text-vibrant-green">1 plan seleccionado
+                        <div id="hubPlanesCountText" class="text-xs font-bold text-vibrant-green">1 tienda seleccionada
                         </div>
                     </div>
-                    <div id="hubPlanesTotalText" class="text-2xl font-black text-vibrant-yellow">₡5,000 / mes</div>
+                    <div class="text-right">
+                        <div id="hubPlanesPromoBadge" class="hidden text-[10px] font-black text-vibrant-yellow uppercase">
+                            🎉 Promo 3×2 (1er Año) · Ahorrás ₡7,000/mes
+                        </div>
+                        <div id="hubPlanesTotalText" class="text-2xl font-black text-vibrant-yellow">₡7,000 / mes</div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -511,7 +699,7 @@
                 status: 'activo',
                 planField: 'plan1',
                 planName: 'Plan Supermercados',
-                priceLabel: '₡5,000/mes',
+                priceLabel: '₡7,000/mes',
                 accentBg: 'bg-emerald-50',
                 headerBg: 'bg-vibrant-blue text-white',
                 badgeText: 'MÁS POPULAR · ACTIVO',
@@ -527,7 +715,7 @@
                 status: 'activo',
                 planField: 'plan_motos',
                 planName: 'Plan Moto Repuestos',
-                priceLabel: '₡10,000/mes',
+                priceLabel: '₡7,000/mes',
                 accentBg: 'bg-amber-50',
                 headerBg: 'bg-vibrant-dark text-vibrant-yellow',
                 badgeText: '¡NUEVO! · ACTIVO',
@@ -536,36 +724,36 @@
                 freeNote: 'Muestra gratis: Moto Repuestos Castro vs La Guaca Moto en 6 repuestos clave.'
             },
             {
+                id: 'farmacias',
+                title: 'Farmacias & Salud',
+                emoji: '💊',
+                href: 'farmacias.html',
+                status: 'activo',
+                planField: 'plan3',
+                planName: 'Plan Farmacias',
+                priceLabel: '₡7,000/mes',
+                accentBg: 'bg-teal-50',
+                headerBg: 'bg-emerald-700 text-white',
+                badgeText: '¡NUEVO! · ACTIVO',
+                description: 'Compará medicamentos de uso frecuente, crónicos, vitaminas y cuidado personal entre 6 cadenas de farmacias en Costa Rica.',
+                stores: ['Farmacias Fischel', 'Farmacia La Bomba', 'Farmacia Sucre', 'Farmacia Chavarría', 'Farmacias Saba', 'Farmacia Value'],
+                freeNote: 'Muestra gratis: Fischel vs La Bomba en 6 productos esenciales de salud.'
+            },
+            {
                 id: 'autorepuestos',
                 title: 'Auto Repuestos & Talleres',
                 emoji: '🚗',
                 href: null,
                 status: 'proximamente',
                 planField: 'plan_autos',
-                planName: 'Plan Auto Repuestos',
-                priceLabel: '₡15,000/mes',
-                accentBg: 'bg-orange-50',
-                headerBg: 'bg-vibrant-orange text-vibrant-dark',
-                badgeText: 'EN CONSTRUCCIÓN · PRÓXIMAMENTE',
-                description: 'Cotizá repuestos de carro por pieza, marca y modelo sin hacer llamadas eternas. Ahorrá horas de cotización para talleres y dueños.',
-                stores: ['La Guacamaya', 'Repuestos Gigante', 'La Guaca', 'Super Repuestos', 'Agencias Oficiales'],
-                freeNote: 'Reservá tu afiliación anticipada o sugerinos las páginas de tu taller.'
-            },
-            {
-                id: 'farmacias',
-                title: 'Farmacias & Salud',
-                emoji: '💊',
-                href: null,
-                status: 'proximamente',
-                planField: 'plan3',
-                planName: 'Plan Farmacias',
-                priceLabel: '₡15,000/mes',
-                accentBg: 'bg-sky-50',
-                headerBg: 'bg-sky-700 text-white',
-                badgeText: 'PRÓXIMAMENTE',
-                description: 'Monitoreo de medicamentos, vitaminas y cuidado personal en las cadenas farmacéuticas principales de Costa Rica.',
-                stores: ['Farmacias Fischel', 'Farmacia Sucre', 'La Bomba', 'Farmacia Chavarría'],
-                freeNote: 'Disponible pronto con alertas de baja de precio en recetas frecuentes.'
+                planName: 'Auto Repuestos',
+                priceLabel: '',
+                accentBg: 'bg-gray-50',
+                headerBg: 'bg-slate-800 text-white',
+                badgeText: '🛠️ EN DESARROLLO',
+                description: 'Próximamente: cotizá repuestos de automóvil por pieza, marca y modelo entre las principales repuesteras del país.',
+                stores: ['La Guacamaya', 'Repuestos Gigante', 'La Guaca', 'Super Repuestos', 'Agencias'],
+                freeNote: 'Módulo actualmente en creación. Aún no se encuentra a la venta.'
             },
             {
                 id: 'electronica',
@@ -574,14 +762,14 @@
                 href: null,
                 status: 'proximamente',
                 planField: 'plan4',
-                planName: 'Plan Electrónica & Tech',
-                priceLabel: '₡20,000/mes',
-                accentBg: 'bg-indigo-50',
-                headerBg: 'bg-indigo-800 text-white',
-                badgeText: 'PRÓXIMAMENTE',
-                description: 'Comparador en vivo de laptops, celulares, pantallas, electrodomésticos y componentes de PC en tiendas costarricenses.',
+                planName: 'Electrónica & Tech',
+                priceLabel: '',
+                accentBg: 'bg-gray-50',
+                headerBg: 'bg-slate-800 text-white',
+                badgeText: '🛠️ EN DESARROLLO',
+                description: 'Próximamente: comparador de laptops, celulares, pantallas y componentes en tiendas de tecnología costarricenses.',
                 stores: ['Intelec', 'Extremetech', 'Gollo', 'Importadora Monge', 'Siman'],
-                freeNote: 'Ideal para cotizar equipo técnico y detectar rebajas reales.'
+                freeNote: 'Módulo actualmente en creación. Aún no se encuentra a la venta.'
             },
             {
                 id: 'tiendas',
@@ -590,14 +778,14 @@
                 href: null,
                 status: 'proximamente',
                 planField: 'plan2',
-                planName: 'Plan Tiendas',
-                priceLabel: '₡10,000/mes',
+                planName: 'Tiendas & Ferretería',
+                priceLabel: '',
                 accentBg: 'bg-gray-50',
-                headerBg: 'bg-slate-700 text-white',
-                badgeText: 'PRÓXIMAMENTE',
-                description: 'Comparativa de insumos, abarrotes al por mayor, hogar y materiales para pulperías, mini-súpers y emprendimientos.',
+                headerBg: 'bg-slate-800 text-white',
+                badgeText: '🛠️ EN DESARROLLO',
+                description: 'Próximamente: comparativa de insumos, abarrotes al por mayor, hogar y materiales para comercios locales.',
                 stores: ['EPA', 'El Lagar', 'Pequeño Mundo', 'Distribuidoras Mayoristas'],
-                freeNote: 'Consultá por incorporación de proveedores de tu zona.'
+                freeNote: 'Módulo actualmente en creación. Aún no se encuentra a la venta.'
             }
         ];
 
@@ -790,16 +978,16 @@
                 const isActive = m.status === 'activo';
 
                 let affiliationPill = '';
-                if (admin) {
+                if (!isActive) {
+                    affiliationPill = `<span class="inline-flex items-center gap-1 bg-amber-200 text-vibrant-dark text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">🛠️ EN CREACIÓN</span>`;
+                } else if (admin) {
                     affiliationPill = `<span class="inline-flex items-center gap-1 bg-amber-300 text-vibrant-dark text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">👑 ACCESO ADMIN</span>`;
                 } else if (affiliated) {
                     affiliationPill = `<span class="inline-flex items-center gap-1 bg-vibrant-green text-vibrant-dark text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">✅ AFILIADO ACTIVO</span>`;
                 } else if (user && expired && user[m.planField]) {
                     affiliationPill = `<span class="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">⚠️ PLAN VENCIDO</span>`;
-                } else if (isActive) {
-                    affiliationPill = `<span class="inline-flex items-center gap-1 bg-white text-vibrant-dark text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">⭐ MUESTRA GRATIS · ${m.priceLabel}</span>`;
                 } else {
-                    affiliationPill = `<span class="inline-flex items-center gap-1 bg-gray-200 text-gray-800 text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">🔒 ${m.priceLabel}</span>`;
+                    affiliationPill = `<span class="inline-flex items-center gap-1 bg-white text-vibrant-dark text-[10px] font-black px-2 py-0.5 border border-vibrant-dark uppercase">⭐ MUESTRA GRATIS · ${m.priceLabel}</span>`;
                 }
 
                 const storesChips = m.stores.map(s =>
@@ -820,10 +1008,9 @@
                         </button>` : ''}
                     `
                     : `
-                        <button onclick="window.abrirModalPlanesGlobal('${m.planField}')"
-                            class="w-full bg-white hover:bg-vibrant-yellow text-vibrant-dark font-black py-2.5 px-4 text-xs border-2 border-vibrant-dark shadow-stitch uppercase tracking-wider cursor-pointer">
-                            📩 Solicitar Acceso Anticipado (${m.priceLabel})
-                        </button>
+                        <div class="w-full text-center bg-gray-200 text-gray-700 font-black py-2.5 px-4 text-xs border-2 border-dashed border-gray-500 uppercase tracking-wider select-none">
+                            🛠️ En Desarrollo · Próximamente
+                        </div>
                     `;
 
                 return `
@@ -922,13 +1109,18 @@
                 affDesc.innerText = 'Iniciá sesión con tu Gmail para ver los módulos a los que estás afiliado, o probá gratis nuestros comparadores activos.';
                 affBadge.innerText = 'Visitante';
                 affBadge.className = 'text-[10px] font-black px-2 py-0.5 bg-white/10 text-gray-200 border border-white/30 uppercase';
-                affPills.innerHTML = `<span class="bg-white/10 text-gray-200 text-[10px] font-bold px-2 py-0.5">🛒 Supermercados (Gratis)</span><span class="bg-white/10 text-gray-200 text-[10px] font-bold px-2 py-0.5">🏍️ Moto Repuestos (Gratis)</span>`;
+                affPills.innerHTML = `<span class="bg-white/10 text-gray-200 text-[10px] font-bold px-2 py-0.5">🛒 Supermercados</span><span class="bg-white/10 text-gray-200 text-[10px] font-bold px-2 py-0.5">🏍️ Moto Repuestos</span><span class="bg-white/10 text-gray-200 text-[10px] font-bold px-2 py-0.5">💊 Farmacias</span>`;
             }
 
             renderHubModules();
         }
 
-        // Modal de Planes
+        // Modal de Planes (₡7,000 cada tienda · Promo 3x2 el primer año)
+        window.seleccionarPack3x2 = function () {
+            document.querySelectorAll('.hub-plan-check').forEach(chk => { chk.checked = true; });
+            window.recalcularTotalPlanesGlobal();
+        };
+
         window.abrirModalPlanesGlobal = function (preselectPlan = null, prefillEmail = '') {
             const modal = document.getElementById('modalPlanesGlobal');
             if (!modal) return;
@@ -938,7 +1130,9 @@
             if (emailInp) emailInp.value = prefillEmail || (u && u.email) || '';
             if (nameInp) nameInp.value = (u && u.name) || '';
 
-            if (preselectPlan) {
+            if (preselectPlan === 'pack3x2') {
+                document.querySelectorAll('.hub-plan-check').forEach(chk => { chk.checked = true; });
+            } else if (preselectPlan) {
                 document.querySelectorAll('.hub-plan-check').forEach(chk => {
                     chk.checked = (chk.dataset.plan === preselectPlan);
                 });
@@ -954,22 +1148,37 @@
 
         window.recalcularTotalPlanesGlobal = function () {
             const checked = Array.from(document.querySelectorAll('.hub-plan-check:checked'));
-            const total = checked.reduce((acc, el) => acc + Number(el.dataset.price || 0), 0);
-            document.getElementById('hubPlanesCountText').innerText = `${checked.length} ${checked.length === 1 ? 'plan seleccionado' : 'planes seleccionados'}`;
-            document.getElementById('hubPlanesTotalText').innerText = `₡${total.toLocaleString('es-CR')} / mes`;
+            const count = checked.length;
+            const hasPromo3x2 = count >= 3;
+            const regularTotal = count * 7000;
+            const finalTotal = hasPromo3x2 ? (count - 1) * 7000 : regularTotal;
+
+            document.getElementById('hubPlanesCountText').innerText = `${count} ${count === 1 ? 'tienda seleccionada' : 'tiendas seleccionadas'}`;
+            const promoBadge = document.getElementById('hubPlanesPromoBadge');
+            if (promoBadge) promoBadge.classList.toggle('hidden', !hasPromo3x2);
+
+            const totalEl = document.getElementById('hubPlanesTotalText');
+            if (hasPromo3x2) {
+                totalEl.innerHTML = `<span class="text-sm line-through text-gray-400 mr-2">₡${regularTotal.toLocaleString('es-CR')}</span>₡${finalTotal.toLocaleString('es-CR')} / mes`;
+            } else {
+                totalEl.innerText = `₡${finalTotal.toLocaleString('es-CR')} / mes`;
+            }
         };
 
         window.enviarSolicitudPlanesGlobal = function () {
             const checked = Array.from(document.querySelectorAll('.hub-plan-check:checked'));
             if (!checked.length) {
-                hubAlert('Seleccioná al menos un plan para continuar.', 'Seleccioná un Plan', '⚠️');
+                hubAlert('Seleccioná al menos una tienda activa para continuar.', 'Seleccioná un Plan', '⚠️');
                 return;
             }
             const email = (document.getElementById('hubReqEmail').value || '').trim();
             const name = (document.getElementById('hubReqName').value || '').trim();
-            const total = checked.reduce((acc, el) => acc + Number(el.dataset.price || 0), 0);
-            const names = checked.map(c => `• ${c.dataset.name} (₡${Number(c.dataset.price).toLocaleString('es-CR')}/mes)`).join('\n');
-            const msg = `Hola MercadoFácil CR! Quiero activar mi afiliación:\n\n${names}\n\nTotal mensual: ₡${total.toLocaleString('es-CR')}\nCorreo Gmail: ${email || 'Por confirmar'}\nNombre/Negocio: ${name || 'Por confirmar'}\n\nAdjunto o consultaré pago por SINPE Móvil al 6227 8771.`;
+            const count = checked.length;
+            const hasPromo3x2 = count >= 3;
+            const finalTotal = hasPromo3x2 ? (count - 1) * 7000 : count * 7000;
+            const names = checked.map(c => `• ${c.dataset.name} (₡7,000/mes)`).join('\n');
+            const promoLine = hasPromo3x2 ? '\n🎉 Promo 3×2 (Primer Año): paga solo 2 tiendas = ₡14,000/mes' : '';
+            const msg = `Hola MercadoFácil CR! Quiero activar mi afiliación:\n\n${names}${promoLine}\n\nTotal mensual: ₡${finalTotal.toLocaleString('es-CR')}\nCorreo Gmail: ${email || 'Por confirmar'}\nNombre/Negocio: ${name || 'Por confirmar'}\n\nPago por SINPE Móvil al 6227 8771.`;
             window.open(`https://wa.me/50662278771?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         };
 
