@@ -736,6 +736,7 @@
             }
 
             // Usuario AUTORIZADO como Admin
+            try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { }
             lockScreen.classList.add('hidden');
             mainContent.classList.remove('hidden');
             userBadge.classList.remove('hidden');
@@ -748,14 +749,48 @@
             await cargarUsuariosPocketBase();
         }
 
+        // Verificar salud de PocketBase (/api/health)
+        async function verificarSaludPocketBaseAdmin() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetch(`${PB_URL}/api/health`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                return { ok: res.ok, status: res.status };
+            } catch (e) {
+                clearTimeout(timer);
+                return { ok: false, status: 0 };
+            }
+        }
+
         // Login Google
         window.iniciarSesionGoogleAdmin = async function () {
             if (!pb) return;
+            const health = await verificarSaludPocketBaseAdmin();
+            if (!health.ok) {
+                const codeText = health.status ? `HTTP ${health.status}` : 'Sin respuesta';
+                const lockState = document.getElementById('adminLockState');
+                if (lockState) {
+                    lockState.innerHTML = `<span class="text-red-600 font-black">🚨 PocketBase está caído (${codeText}).</span> Levantalo en <a href="https://dokploy.webticocr.com" target="_blank" class="underline text-blue-700 font-black">Dokploy</a> y reintentá.`;
+                }
+                alert(`🚨 ALERTA ADMIN: PocketBase está caído (${codeText}).\n\nEl servidor pb-mercadofacil.webticocr.com no está respondiendo.\nEntrá a Dokploy (dokploy.webticocr.com) → pocketbase-mercadofacil y dale Deploy/Start.`);
+                return;
+            }
             try {
                 await pb.collection('users').authWithOAuth2({ provider: 'google' });
+                try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { }
                 verificarAccesoAdmin();
             } catch (err) {
-                alert("Error al identificarse con Google: " + (err.message || err));
+                const isDown = err && (err.status === 0 || err.status === 404 || err.status >= 500);
+                if (isDown) {
+                    alert(`🚨 ALERTA ADMIN: PocketBase está caído (HTTP ${err.status || 'sin respuesta'}). Revisá el contenedor en Dokploy.`);
+                } else {
+                    alert("Error al identificarse con Google: " + (err.message || err));
+                }
             }
         };
 
@@ -771,6 +806,18 @@
             const alertBox = document.getElementById('pbCollectionAlert');
             const ind = document.getElementById('pbStatusIndicator');
             const srcLabel = document.getElementById('adminTelemetrySourceLabel');
+
+            const health = await verificarSaludPocketBaseAdmin();
+            if (!health.ok) {
+                if (ind) {
+                    ind.className = "inline-flex items-center gap-1.5 bg-red-100 text-red-900 text-[10px] font-black px-2.5 py-0.5 border border-red-600 uppercase";
+                    ind.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> 🚨 PocketBase Caído (HTTP ${health.status || '0'})`;
+                }
+                if (srcLabel) {
+                    srcLabel.innerHTML = `<span class="text-red-600 font-black">🚨 PocketBase (pb-mercadofacil.webticocr.com) está caído.</span> Levantá el contenedor en <a href="https://dokploy.webticocr.com" target="_blank" class="underline text-blue-700 font-black">Dokploy</a>.`;
+                }
+                return;
+            }
 
             try {
                 await pb.collection('telemetry_sessions').getList(1, 1);

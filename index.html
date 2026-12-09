@@ -4512,14 +4512,82 @@
             window.open(waUrl, '_blank');
         };
 
+        // Helper para recordar si este navegador pertenece al administrador (útil si PocketBase está caído y no puede validar OAuth)
+        window.isKnownAdminDevice = function () {
+            try {
+                if (localStorage.getItem('mf_known_admin') === '1') return true;
+                if (pb && pb.authStore && pb.authStore.model) {
+                    const m = pb.authStore.model;
+                    if (m.admin === true || m.admin === 'true' || m.admin === 1) return true;
+                }
+                const raw = localStorage.getItem('pocketbase_auth');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && p.model && (p.model.admin === true || p.model.admin === 'true' || p.model.admin === 1)) {
+                        localStorage.setItem('mf_known_admin', '1');
+                        return true;
+                    }
+                }
+            } catch (e) { }
+            return false;
+        };
+
+        // Ping ligero al endpoint nativo /api/health de PocketBase
+        window.checkPocketBaseHealth = async function () {
+            const baseUrl = (typeof pb !== 'undefined' && pb && pb.baseUrl) ? pb.baseUrl : 'https://pb-mercadofacil.webticocr.com';
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetch(`${baseUrl.replace(/\/$/, '')}/api/health`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                return { ok: res.ok, status: res.status };
+            } catch (e) {
+                clearTimeout(timer);
+                return { ok: false, status: 0, error: e && e.message ? e.message : 'Sin conexión' };
+            }
+        };
+
+        window.mostrarAlertaPocketBaseCaido = function (statusCode) {
+            const codeText = statusCode ? `HTTP ${statusCode}` : 'Sin respuesta / Timeout';
+            if (window.isKnownAdminDevice()) {
+                window.customAlert(
+                    `<strong>🚨 PocketBase está caído (${codeText})</strong><br><br>` +
+                    `El servidor <code>pb-mercadofacil.webticocr.com</code> no responde en <code>/api/health</code>. ` +
+                    `Probablemente el contenedor <strong>pocketbase-mercadofacil</strong> se detuvo en Dokploy.<br><br>` +
+                    `<a href="https://dokploy.webticocr.com" target="_blank" rel="noopener noreferrer" ` +
+                    `class="inline-block bg-vibrant-blue text-white font-black px-3 py-2 border-2 border-vibrant-dark uppercase text-xs">🚀 Abrir Dokploy para levantar PocketBase</a>`,
+                    'Alerta Admin: PocketBase Caído',
+                    '🚨'
+                );
+            } else {
+                window.customAlert(
+                    'El servicio de inicio de sesión se encuentra en mantenimiento temporal.<br><br>Por favor intente nuevamente en unos minutos. Mientras tanto puede seguir consultando la muestra gratuita.',
+                    'Servicio Temporalmente No Disponible',
+                    '🔌'
+                );
+            }
+        };
+
         // Login con Google OAuth2
         // REGLA: El cliente NO puede loguearse si no está previamente registrado en la colección de usuarios de PocketBase
         // y NO se debe permitir la creación de cuentas no autorizadas en la base de datos
         window.loginConGoogle = async function () {
             if (!pb) {
-                window.customAlert('PocketBase no está disponible en este momento.', 'Aviso', '⚠️');
+                window.mostrarAlertaPocketBaseCaido(0);
                 return;
             }
+
+            // Verificar primero si PocketBase está arriba para evitar abrir popup fallido o mensajes confusos
+            const health = await window.checkPocketBaseHealth();
+            if (!health.ok) {
+                window.mostrarAlertaPocketBaseCaido(health.status);
+                return;
+            }
+
             try {
                 const authData = await pb.collection('users').authWithOAuth2({ provider: 'google' });
                 console.log("Autenticación OAuth2 exitosa en PocketBase:", authData);
@@ -4527,6 +4595,9 @@
                 const userRecord = authData.record || pb.authStore.model;
                 const userEmail = (userRecord && userRecord.email) ? userRecord.email.toLowerCase().trim() : '';
                 const isSuperAdmin = Boolean(userRecord && (userRecord.admin === true || userRecord.admin === 'true' || userRecord.admin === 1));
+                if (isSuperAdmin) {
+                    try { localStorage.setItem('mf_known_admin', '1'); } catch (e) { }
+                }
 
                 // Si NO es admin, verificar planes y vigencia
                 if (!isSuperAdmin) {
@@ -4643,11 +4714,7 @@
                 );
 
                 if (isServerUnavailable) {
-                    window.customAlert(
-                        'El servidor de autenticación (<strong>PocketBase</strong>) no está respondiendo en este momento (error ' + (error.status || 'de conexión') + ').<br><br>Por favor intente nuevamente en unos minutos o verifique que el servicio esté encendido en Dokploy.',
-                        'Servicio Temporalmente No Disponible',
-                        '🔌'
-                    );
+                    window.mostrarAlertaPocketBaseCaido(error.status || 0);
                 } else if (isCreationBlocked) {
                     // Abrir pop-up interactivo con los 4 planes y checks
                     window.abrirModalRegistroPlanes('', 'plan1');
@@ -6495,6 +6562,13 @@
         window.addEventListener('load', () => {
             verificarEstadoSesion();
             refrescarSesionPocketBase();
+            if (window.isKnownAdminDevice && window.isKnownAdminDevice() && window.checkPocketBaseHealth) {
+                window.checkPocketBaseHealth().then(health => {
+                    if (!health.ok && window.mostrarAlertaPocketBaseCaido) {
+                        window.mostrarAlertaPocketBaseCaido(health.status);
+                    }
+                });
+            }
         });
 
         // Iniciar SQLite al cargar el DOM
