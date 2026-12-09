@@ -1757,9 +1757,18 @@
                     </td>
                     <td class="py-4 px-6 stitch-border-r border-b-2 border-vibrant-dark text-lg font-black ${isBestPrice ? 'text-green-700' : 'text-vibrant-blue'} text-right">${formatCRC(row.precio)}</td>
                     <td class="py-4 px-4 border-b-2 border-vibrant-dark text-center">
-                        <button id="add-btn-${row.id}" onclick="window.agregarProductoCanasta(${row.id})" class="bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black px-3.5 py-1.5 text-xs border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover active:translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer">
-                            <span>➕</span> Agregar
-                        </button>
+                        ${(() => {
+                            const inBasket = (typeof getItemsFromStorage === 'function')
+                                ? getItemsFromStorage().find(b => b.item === row.item && b.super === row.super)
+                                : null;
+                            const cls = inBasket
+                                ? 'bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black px-3.5 py-1.5 text-xs border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover active:translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer'
+                                : 'bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black px-3.5 py-1.5 text-xs border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover active:translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer';
+                            const lbl = inBasket
+                                ? `<span>✓</span> Agregado${inBasket.cantidad > 1 ? ' (x' + inBasket.cantidad + ')' : ''}`
+                                : '<span>➕</span> Agregar';
+                            return `<button id="add-btn-${row.id}" onclick="window.agregarProductoCanasta(${row.id})" class="${cls}">${lbl}</button>`;
+                        })()}
                     </td>
                 `;
                 tableBody.appendChild(tr);
@@ -2520,6 +2529,13 @@
         if (itemFilter) {
             let lastValidItem = itemFilter.value || 'Todos';
             itemFilter.addEventListener('change', () => {
+                // Al elegir un producto específico, limpiar la búsqueda manual
+                if (itemFilter.value !== 'Todos') {
+                    const pSearch = document.getElementById('productSearchInput');
+                    const pClear = document.getElementById('clearProductSearch');
+                    if (pSearch) pSearch.value = '';
+                    if (pClear) pClear.classList.add('hidden');
+                }
                 const hasPlan = Boolean(window.hasAccessToAllSupermarkets && window.hasAccessToAllSupermarkets());
                 if (!hasPlan) {
                     if (itemFilter.value !== 'Todos' && !window.FREE_TRIAL_ITEMS.includes(itemFilter.value)) {
@@ -3188,6 +3204,22 @@
             if (window.renderCanastaComparison) {
                 window.renderCanastaComparison();
             }
+
+            // Sincronizar estado visual de los botones "Agregar" / "Agregado" en la tabla visible
+            try {
+                (window.allData || []).forEach(row => {
+                    const btn = document.getElementById(`add-btn-${row.id}`);
+                    if (!btn) return;
+                    const inB = items.find(b => b.item === row.item && b.super === row.super);
+                    if (inB) {
+                        btn.className = 'bg-vibrant-dark hover:bg-slate-800 text-vibrant-green font-black px-3.5 py-1.5 text-xs border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover active:translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer';
+                        btn.innerHTML = `<span>✓</span> Agregado${inB.cantidad > 1 ? ' (x' + inB.cantidad + ')' : ''}`;
+                    } else {
+                        btn.className = 'bg-vibrant-green hover:bg-green-400 text-vibrant-dark font-black px-3.5 py-1.5 text-xs border-2 border-vibrant-dark shadow-stitch hover:shadow-stitch-hover active:translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer';
+                        btn.innerHTML = '<span>➕</span> Agregar';
+                    }
+                });
+            } catch (e) { }
         }
 
         // 5. Generador de Imagen de la Canasta (Canvas de alta resolución)

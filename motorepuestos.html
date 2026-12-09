@@ -783,10 +783,19 @@
                 if (!minByItem[r.item] || r.precio < minByItem[r.item]) minByItem[r.item] = r.precio;
             });
 
+            const currentBasket = getMotoBasket();
+
             tbody.innerHTML = rows.map(r => {
                 const isBest = r.precio === minByItem[r.item];
+                const inBasket = currentBasket.find(b => b.item === r.item && b.super === r.super);
                 const safeItem = r.item.replace(/'/g, "\\'");
                 const safeStore = r.super.replace(/'/g, "\\'");
+                const btnClass = inBasket
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1.5 text-[11px] border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap transition-colors'
+                    : 'bg-vibrant-yellow hover:bg-yellow-400 text-vibrant-dark font-black px-2.5 py-1.5 text-[11px] border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap transition-colors';
+                const btnLabel = inBasket
+                    ? `✓ Agregado${inBasket.cantidad > 1 ? ' (x' + inBasket.cantidad + ')' : ''}`
+                    : '➕ Agregar';
                 return `
                     <tr class="hover:bg-amber-50/50 transition-colors">
                         <td class="py-3 px-3 sm:px-4 stitch-border-r font-black text-vibrant-dark">
@@ -804,8 +813,8 @@
                         </td>
                         <td class="py-3 px-3 text-center">
                             <button onclick="window.agregarRepuestoCanasta('${safeItem}', '${safeStore}', ${r.precio})"
-                                class="bg-vibrant-yellow hover:bg-yellow-400 text-vibrant-dark font-black px-2.5 py-1.5 text-[11px] border-2 border-vibrant-dark shadow-stitch uppercase cursor-pointer whitespace-nowrap">
-                                ➕ Agregar
+                                class="${btnClass}">
+                                ${btnLabel}
                             </button>
                         </td>
                     </tr>
@@ -834,17 +843,24 @@
 
         window.agregarRepuestoCanasta = function (itemName, storeName, price) {
             const basket = getMotoBasket();
-            const existing = basket.find(x => x.item === itemName);
+            const existing = basket.find(x => x.item === itemName && x.super === storeName);
             if (existing) {
                 existing.cantidad += 1;
             } else {
-                if (basket.length >= 15) {
-                    motoAlert('Máximo 15 repuestos por lista de cotización.', 'Límite Alcanzado');
-                    return;
+                const sameItem = basket.find(x => x.item === itemName);
+                if (sameItem) {
+                    sameItem.super = storeName;
+                    sameItem.precio = price;
+                } else {
+                    if (basket.length >= 15) {
+                        motoAlert('Máximo 15 repuestos por lista de cotización.', 'Límite Alcanzado');
+                        return;
+                    }
+                    basket.push({ item: itemName, super: storeName, precio: price, cantidad: 1 });
                 }
-                basket.push({ item: itemName, super: storeName, precio: price, cantidad: 1 });
             }
             saveMotoBasket(basket);
+            renderMotoTable();
             renderMotoBasketAndComparison();
         };
 
@@ -854,11 +870,13 @@
             basket[idx].cantidad += delta;
             if (basket[idx].cantidad <= 0) basket.splice(idx, 1);
             saveMotoBasket(basket);
+            renderMotoTable();
             renderMotoBasketAndComparison();
         };
 
         window.vaciarCanastaMoto = function () {
             saveMotoBasket([]);
+            renderMotoTable();
             renderMotoBasketAndComparison();
         };
 
@@ -1150,6 +1168,7 @@
             });
             saveMotoBasket(basket);
             window.cerrarModalArmarCotizacion();
+            renderMotoTable();
             renderMotoBasketAndComparison();
             document.getElementById('motoComparisonSection')?.scrollIntoView({ behavior: 'smooth' });
         };
@@ -1184,10 +1203,31 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('motoSearchInput').addEventListener('input', renderMotoTable);
+            document.getElementById('motoSearchInput').addEventListener('input', () => {
+                const searchVal = document.getElementById('motoSearchInput').value.trim();
+                const itemSel = document.getElementById('motoItemFilter');
+                if (searchVal.length > 0 && itemSel && itemSel.value !== 'Todos') {
+                    itemSel.value = 'Todos';
+                }
+                renderMotoTable();
+            });
             document.getElementById('motoStoreFilter').addEventListener('change', renderMotoTable);
-            document.getElementById('motoCategoryFilter').addEventListener('change', renderMotoTable);
-            document.getElementById('motoItemFilter').addEventListener('change', renderMotoTable);
+            document.getElementById('motoCategoryFilter').addEventListener('change', () => {
+                const itemSel = document.getElementById('motoItemFilter');
+                if (itemSel) itemSel.value = 'Todos';
+                renderMotoTable();
+            });
+            document.getElementById('motoItemFilter').addEventListener('change', () => {
+                const itemSel = document.getElementById('motoItemFilter');
+                const searchInp = document.getElementById('motoSearchInput');
+                const catSel = document.getElementById('motoCategoryFilter');
+                if (itemSel && itemSel.value !== 'Todos') {
+                    // Al elegir un repuesto específico, limpiar búsqueda manual y categoría para filtrar solo por ese repuesto
+                    if (searchInp) searchInp.value = '';
+                    if (catSel) catSel.value = 'Todas';
+                }
+                renderMotoTable();
+            });
 
             syncAuthAndUI();
             if (pb && pb.authStore && pb.authStore.isValid) {
