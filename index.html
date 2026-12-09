@@ -4630,14 +4630,25 @@
                 localStorage.removeItem('pocketbase_auth');
                 verificarEstadoSesion();
 
+                // Si el servidor de PocketBase está caído / no responde (404 de Traefik, 502, 503, 504 o error de red status 0)
+                const isServerUnavailable = error.status === 0 || error.status === 404 || error.status >= 500 ||
+                    errStr.includes('failed to fetch') || errStr.includes('networkerror');
+
                 // Si PocketBase bloqueó la creación porque el usuario no está en la colección (regla @request.context != 'oauth2')
-                const isCreationBlocked = error.status === 400 || error.status === 403 ||
+                const isCreationBlocked = !isServerUnavailable && (
+                    error.status === 400 || error.status === 403 ||
                     errStr.includes('failed to create') ||
                     errStr.includes('failed to authenticate') ||
-                    errStr.includes('something went wrong') ||
-                    errStr.includes('validation');
+                    errStr.includes('validation')
+                );
 
-                if (isCreationBlocked) {
+                if (isServerUnavailable) {
+                    window.customAlert(
+                        'El servidor de autenticación (<strong>PocketBase</strong>) no está respondiendo en este momento (error ' + (error.status || 'de conexión') + ').<br><br>Por favor intente nuevamente en unos minutos o verifique que el servicio esté encendido en Dokploy.',
+                        'Servicio Temporalmente No Disponible',
+                        '🔌'
+                    );
+                } else if (isCreationBlocked) {
                     // Abrir pop-up interactivo con los 4 planes y checks
                     window.abrirModalRegistroPlanes('', 'plan1');
                 } else {
