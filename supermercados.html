@@ -1578,10 +1578,13 @@
 
             if (totalPages <= 1) return;
 
-            const createBtn = (text, disabled, onClickClass, action) => {
+            const createBtn = (text, disabled, extraClass, action, isActive = false) => {
                 const btn = document.createElement('button');
                 btn.innerText = text;
-                btn.className = `px-3 py-1 bg-white border-2 border-vibrant-dark text-xs font-bold ${disabled ? 'opacity-50 cursor-not-allowed' : onClickClass}`;
+                const baseColors = isActive
+                    ? 'bg-vibrant-blue text-white font-black'
+                    : 'bg-white text-vibrant-dark font-bold';
+                btn.className = `px-3 py-1 border-2 border-vibrant-dark text-xs cursor-pointer ${baseColors} ${disabled ? 'opacity-50 cursor-not-allowed' : extraClass}`;
                 btn.disabled = disabled;
                 btn.onclick = action;
                 return btn;
@@ -1594,7 +1597,7 @@
             for (let i = 1; i <= totalPages; i++) {
                 const isActive = currentPage === i;
                 paginationControls.appendChild(
-                    createBtn(i, false, isActive ? 'bg-vibrant-blue text-white' : 'hover:bg-gray-100', () => changePage(i))
+                    createBtn(i, false, isActive ? '' : 'hover:bg-gray-100', () => changePage(i), isActive)
                 );
             }
 

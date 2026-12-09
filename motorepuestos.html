@@ -260,6 +260,21 @@
                         </a>
                     </div>
 
+                    <!-- Barra superior de grilla: Productos por página -->
+                    <div class="px-3 sm:px-4 py-2.5 bg-gray-50 stitch-border-b flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-gray-700">
+                        <div class="text-[11px] text-gray-600">Ordenado del precio más bajo al más alto · Clic en el enlace para verificar stock en la tienda</div>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <label for="motoItemsPerPage" class="text-[11px] font-black uppercase text-vibrant-dark">Productos en grilla:</label>
+                            <select id="motoItemsPerPage" onchange="window.cambiarMotoItemsPerPage(this.value)"
+                                class="bg-white border-2 border-vibrant-dark px-2.5 py-1 text-xs font-black text-vibrant-dark cursor-pointer">
+                                <option value="10">10 por página</option>
+                                <option value="15" selected>15 por página</option>
+                                <option value="25">25 por página</option>
+                                <option value="50">50 por página</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Tabla de Repuestos -->
                     <div class="overflow-x-auto w-full max-w-full">
                         <table class="w-full text-left border-collapse min-w-[680px]">
@@ -281,13 +296,15 @@
                         </div>
                     </div>
 
-                    <!-- Resumen resultados -->
+                    <!-- Paginación -->
                     <div
-                        class="p-3 sm:p-4 stitch-border-t bg-white flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-gray-700">
-                        <div>Mostrando <span id="motoResultCount" class="bg-vibrant-orange text-white px-2 py-0.5 font-black">0</span>
-                            cotizaciones de repuestos</div>
-                        <div class="text-[11px] text-gray-500">Ordenado del precio más bajo al más alto · Clic en el
-                            enlace para verificar stock en la tienda</div>
+                        class="p-3 sm:p-4 stitch-border-t bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-xs sm:text-sm font-semibold text-vibrant-dark text-center sm:text-left">
+                            Mostrando del <span id="motoPageStart" class="bg-vibrant-orange px-2 py-0.5 text-white font-black">0</span>
+                            al <span id="motoPageEnd" class="bg-vibrant-orange px-2 py-0.5 text-white font-black">0</span>
+                            de <span id="motoResultCount" class="font-black">0</span> opciones encontradas
+                        </div>
+                        <div id="motoPaginationControls" class="flex gap-2 font-bold flex-wrap justify-center sm:justify-end"></div>
                     </div>
 
                     <!-- MI LISTA / CANASTA DE REPUESTOS + COMPARATIVA MULTI-REPUESTERA -->
@@ -827,7 +844,49 @@
             itemSel.value = prevItem;
         }
 
-        function renderMotoTable() {
+        let motoCurrentPage = 1;
+        let motoItemsPerPage = 15;
+
+        window.cambiarMotoItemsPerPage = function (val) {
+            motoItemsPerPage = Number(val) || 15;
+            motoCurrentPage = 1;
+            renderMotoTable();
+        };
+
+        window.cambiarMotoPagina = function (p) {
+            motoCurrentPage = p;
+            renderMotoTable(true);
+            document.getElementById('dashboardMotos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        function renderMotoPagination(totalItems) {
+            const controls = document.getElementById('motoPaginationControls');
+            if (!controls) return;
+            const totalPages = Math.ceil(totalItems / motoItemsPerPage);
+            controls.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const makeBtn = (label, disabled, action, isActive = false) => {
+                const btn = document.createElement('button');
+                btn.innerText = label;
+                const colors = isActive
+                    ? 'bg-vibrant-blue text-white font-black'
+                    : 'bg-white text-vibrant-dark hover:bg-gray-100 font-bold';
+                btn.className = `px-3 py-1 border-2 border-vibrant-dark text-xs cursor-pointer ${colors} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`;
+                btn.disabled = disabled;
+                btn.onclick = action;
+                return btn;
+            };
+
+            controls.appendChild(makeBtn('← Anterior', motoCurrentPage === 1, () => window.cambiarMotoPagina(motoCurrentPage - 1)));
+            for (let i = 1; i <= totalPages; i++) {
+                controls.appendChild(makeBtn(i, false, () => window.cambiarMotoPagina(i), i === motoCurrentPage));
+            }
+            controls.appendChild(makeBtn('Siguiente →', motoCurrentPage === totalPages, () => window.cambiarMotoPagina(motoCurrentPage + 1)));
+        }
+
+        function renderMotoTable(keepPage = false) {
+            if (!keepPage) motoCurrentPage = 1;
             const hasPlan = hasPlanMotos();
             const storeVal = document.getElementById('motoStoreFilter').value;
             const catVal = document.getElementById('motoCategoryFilter').value;
@@ -870,24 +929,36 @@
 
             const tbody = document.getElementById('motoTableBody');
             const noRes = document.getElementById('motoNoResults');
-            document.getElementById('motoResultCount').innerText = rows.length;
+            const totalItems = rows.length;
+            document.getElementById('motoResultCount').innerText = totalItems;
 
-            if (!rows.length) {
+            if (!totalItems) {
                 tbody.innerHTML = '';
                 noRes.classList.remove('hidden');
+                document.getElementById('motoPageStart').innerText = '0';
+                document.getElementById('motoPageEnd').innerText = '0';
+                renderMotoPagination(0);
                 return;
             }
             noRes.classList.add('hidden');
 
-            // Precio mínimo por repuesto dentro de las filas visibles
+            const totalPages = Math.ceil(totalItems / motoItemsPerPage);
+            if (motoCurrentPage > totalPages) motoCurrentPage = totalPages;
+            const startIdx = (motoCurrentPage - 1) * motoItemsPerPage;
+            const endIdx = Math.min(startIdx + motoItemsPerPage, totalItems);
+            document.getElementById('motoPageStart').innerText = startIdx + 1;
+            document.getElementById('motoPageEnd').innerText = endIdx;
+
+            // Precio mínimo por repuesto dentro de todos los resultados filtrados
             const minByItem = {};
             rows.forEach(r => {
                 if (!minByItem[r.item] || r.precio < minByItem[r.item]) minByItem[r.item] = r.precio;
             });
 
+            const pageRows = rows.slice(startIdx, endIdx);
             const currentBasket = getMotoBasket();
 
-            tbody.innerHTML = rows.map(r => {
+            tbody.innerHTML = pageRows.map(r => {
                 const isBest = r.precio === minByItem[r.item];
                 const inBasket = currentBasket.find(b => b.item === r.item && b.super === r.super);
                 const safeItem = r.item.replace(/'/g, "\\'");
@@ -922,6 +993,7 @@
                     </tr>
                 `;
             }).join('');
+            renderMotoPagination(totalItems);
         }
 
         window.limpiarBusquedaMoto = function () {
@@ -962,7 +1034,7 @@
                 }
             }
             saveMotoBasket(basket);
-            renderMotoTable();
+            renderMotoTable(true);
             renderMotoBasketAndComparison();
         };
 
@@ -972,13 +1044,13 @@
             basket[idx].cantidad += delta;
             if (basket[idx].cantidad <= 0) basket.splice(idx, 1);
             saveMotoBasket(basket);
-            renderMotoTable();
+            renderMotoTable(true);
             renderMotoBasketAndComparison();
         };
 
         window.vaciarCanastaMoto = function () {
             saveMotoBasket([]);
-            renderMotoTable();
+            renderMotoTable(true);
             renderMotoBasketAndComparison();
         };
 

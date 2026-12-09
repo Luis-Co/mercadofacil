@@ -259,6 +259,21 @@
                         </a>
                     </div>
 
+                    <!-- Barra superior de grilla: Productos por página -->
+                    <div class="px-3 sm:px-4 py-2.5 bg-gray-50 stitch-border-b flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-gray-700">
+                        <div class="text-[11px] text-gray-600">Precios orientativos · Consulte siempre con un profesional en salud</div>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <label for="pharmaItemsPerPage" class="text-[11px] font-black uppercase text-vibrant-dark">Productos en grilla:</label>
+                            <select id="pharmaItemsPerPage" onchange="window.cambiarPharmaItemsPerPage(this.value)"
+                                class="bg-white border-2 border-vibrant-dark px-2.5 py-1 text-xs font-black text-vibrant-dark cursor-pointer">
+                                <option value="10">10 por página</option>
+                                <option value="15" selected>15 por página</option>
+                                <option value="25">25 por página</option>
+                                <option value="50">50 por página</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Tabla de Productos -->
                     <div class="overflow-x-auto w-full max-w-full">
                         <table class="w-full text-left border-collapse min-w-[680px]">
@@ -278,14 +293,15 @@
                         </div>
                     </div>
 
-                    <!-- Resumen resultados -->
+                    <!-- Paginación -->
                     <div
-                        class="p-3 sm:p-4 stitch-border-t bg-white flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-gray-700">
-                        <div>Mostrando <span id="pharmaResultCount"
-                                class="bg-emerald-700 text-white px-2 py-0.5 font-black">0</span> opciones encontradas
+                        class="p-3 sm:p-4 stitch-border-t bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-xs sm:text-sm font-semibold text-vibrant-dark text-center sm:text-left">
+                            Mostrando del <span id="pharmaPageStart" class="bg-vibrant-orange px-2 py-0.5 text-white font-black">0</span>
+                            al <span id="pharmaPageEnd" class="bg-vibrant-orange px-2 py-0.5 text-white font-black">0</span>
+                            de <span id="pharmaResultCount" class="font-black">0</span> opciones encontradas
                         </div>
-                        <div class="text-[11px] text-gray-500">Precios orientativos · Consulte siempre con un profesional
-                            en salud</div>
+                        <div id="pharmaPaginationControls" class="flex gap-2 font-bold flex-wrap justify-center sm:justify-end"></div>
                     </div>
 
                     <!-- MI RECETA / LISTA DE FARMACIA + COMPARATIVA MULTI-FARMACIA -->
@@ -810,7 +826,49 @@
             try { localStorage.setItem(PHARMA_STORAGE_KEY, JSON.stringify(items)); } catch (e) { }
         }
 
-        function renderPharmaTable() {
+        let pharmaCurrentPage = 1;
+        let pharmaItemsPerPage = 15;
+
+        window.cambiarPharmaItemsPerPage = function (val) {
+            pharmaItemsPerPage = Number(val) || 15;
+            pharmaCurrentPage = 1;
+            renderPharmaTable();
+        };
+
+        window.cambiarPharmaPagina = function (p) {
+            pharmaCurrentPage = p;
+            renderPharmaTable(true);
+            document.getElementById('dashboardFarmacias')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        function renderPharmaPagination(totalItems) {
+            const controls = document.getElementById('pharmaPaginationControls');
+            if (!controls) return;
+            const totalPages = Math.ceil(totalItems / pharmaItemsPerPage);
+            controls.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const makeBtn = (label, disabled, action, isActive = false) => {
+                const btn = document.createElement('button');
+                btn.innerText = label;
+                const colors = isActive
+                    ? 'bg-vibrant-blue text-white font-black'
+                    : 'bg-white text-vibrant-dark hover:bg-gray-100 font-bold';
+                btn.className = `px-3 py-1 border-2 border-vibrant-dark text-xs cursor-pointer ${colors} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`;
+                btn.disabled = disabled;
+                btn.onclick = action;
+                return btn;
+            };
+
+            controls.appendChild(makeBtn('← Anterior', pharmaCurrentPage === 1, () => window.cambiarPharmaPagina(pharmaCurrentPage - 1)));
+            for (let i = 1; i <= totalPages; i++) {
+                controls.appendChild(makeBtn(i, false, () => window.cambiarPharmaPagina(i), i === pharmaCurrentPage));
+            }
+            controls.appendChild(makeBtn('Siguiente →', pharmaCurrentPage === totalPages, () => window.cambiarPharmaPagina(pharmaCurrentPage + 1)));
+        }
+
+        function renderPharmaTable(keepPage = false) {
+            if (!keepPage) pharmaCurrentPage = 1;
             const hasPlan = hasPlanFarmacias();
             const storeVal = document.getElementById('pharmaStoreFilter').value;
             const catVal = document.getElementById('pharmaCategoryFilter').value;
@@ -846,23 +904,35 @@
 
             const tbody = document.getElementById('pharmaTableBody');
             const noRes = document.getElementById('pharmaNoResults');
-            document.getElementById('pharmaResultCount').innerText = rows.length;
+            const totalItems = rows.length;
+            document.getElementById('pharmaResultCount').innerText = totalItems;
 
-            if (!rows.length) {
+            if (!totalItems) {
                 tbody.innerHTML = '';
                 noRes.classList.remove('hidden');
+                document.getElementById('pharmaPageStart').innerText = '0';
+                document.getElementById('pharmaPageEnd').innerText = '0';
+                renderPharmaPagination(0);
                 return;
             }
             noRes.classList.add('hidden');
+
+            const totalPages = Math.ceil(totalItems / pharmaItemsPerPage);
+            if (pharmaCurrentPage > totalPages) pharmaCurrentPage = totalPages;
+            const startIdx = (pharmaCurrentPage - 1) * pharmaItemsPerPage;
+            const endIdx = Math.min(startIdx + pharmaItemsPerPage, totalItems);
+            document.getElementById('pharmaPageStart').innerText = startIdx + 1;
+            document.getElementById('pharmaPageEnd').innerText = endIdx;
 
             const minByItem = {};
             rows.forEach(r => {
                 if (!minByItem[r.item] || r.precio < minByItem[r.item]) minByItem[r.item] = r.precio;
             });
 
+            const pageRows = rows.slice(startIdx, endIdx);
             const currentBasket = getPharmaBasket();
 
-            tbody.innerHTML = rows.map(r => {
+            tbody.innerHTML = pageRows.map(r => {
                 const isBest = r.precio === minByItem[r.item];
                 const inBasket = currentBasket.find(b => b.item === r.item && b.super === r.super);
                 const safeItem = r.item.replace(/'/g, "\\'");
@@ -896,6 +966,7 @@
                     </tr>
                 `;
             }).join('');
+            renderPharmaPagination(totalItems);
         }
 
         window.limpiarBusquedaPharma = function () {
@@ -922,7 +993,7 @@
                 }
             }
             savePharmaBasket(basket);
-            renderPharmaTable();
+            renderPharmaTable(true);
             renderPharmaBasketAndComparison();
         };
 
@@ -932,13 +1003,13 @@
             basket[idx].cantidad += delta;
             if (basket[idx].cantidad <= 0) basket.splice(idx, 1);
             savePharmaBasket(basket);
-            renderPharmaTable();
+            renderPharmaTable(true);
             renderPharmaBasketAndComparison();
         };
 
         window.vaciarCanastaPharma = function () {
             savePharmaBasket([]);
-            renderPharmaTable();
+            renderPharmaTable(true);
             renderPharmaBasketAndComparison();
         };
 

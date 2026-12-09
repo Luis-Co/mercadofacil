@@ -470,12 +470,12 @@
                             class="bg-gray-200 border-b-2 border-vibrant-dark text-[11px] font-black text-vibrant-dark uppercase tracking-wider">
                             <th class="py-3 px-4 border-r border-gray-300">Usuario / Correo</th>
                             <th class="py-3 px-3 border-r border-gray-300">Rol Admin</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Mercados</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-amber-100">🏍️ Plan Motos</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-orange-100">🚗 Plan Autos</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Tiendas</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Farmacias</th>
-                            <th class="py-3 px-3 border-r border-gray-300 text-center">Plan Comercios</th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center">🛒 Mercados<div class="text-[9px] font-mono text-gray-500">plan1</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-amber-100">🏍️ Motos<div class="text-[9px] font-mono text-gray-600">plan_motos</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-emerald-100">💊 Farmacias<div class="text-[9px] font-mono text-gray-600">plan3</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center bg-orange-50 text-gray-500">🚗 Autos<div class="text-[9px] font-mono">plan_autos</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">🏪 Tiendas<div class="text-[9px] font-mono">plan2</div></th>
+                            <th class="py-3 px-3 border-r border-gray-300 text-center text-gray-500">💻 Comercios<div class="text-[9px] font-mono">plan4</div></th>
                             <th class="py-3 px-3 border-r border-gray-300">Vigencia</th>
                             <th class="py-3 px-3 text-right">Acciones</th>
                         </tr>
@@ -1493,9 +1493,9 @@
                         </td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan1', p1)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center bg-amber-50/40">${pillBtn('plan_motos', pMotos)}</td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-orange-50/40">${pillBtn('plan_autos', pAutos)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-emerald-50/40">${pillBtn('plan3', p3)}</td>
+                        <td class="py-3 px-3 border-r border-gray-200 text-center bg-orange-50/30">${pillBtn('plan_autos', pAutos)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan2', p2)}</td>
-                        <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan3', p3)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 text-center">${pillBtn('plan4', p4)}</td>
                         <td class="py-3 px-3 border-r border-gray-200 whitespace-nowrap">
                             <div class="font-mono text-[11px] font-bold">${u.expire ? esc(fmtDate(u.expire)) : '<span class="text-gray-400">Sin vencimiento</span>'}</div>
