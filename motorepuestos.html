@@ -755,8 +755,11 @@
                 if (catVal !== 'Todas' && d.categoria !== catVal) return false;
                 if (itemVal !== 'Todos' && d.item !== itemVal) return false;
                 if (query) {
-                    const hay = `${d.item} ${d.spec} ${d.categoria} ${d.super}`.toLowerCase();
-                    if (!hay.includes(query)) return false;
+                    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    const hay = norm(`${d.item} ${d.spec} ${d.super}`);
+                    const toks = norm(query).split(/\s+/).filter(Boolean);
+                    const ok = toks.every(t => hay.includes(t) || (t.length > 3 && t.endsWith('es') && hay.includes(t.slice(0, -2))) || (t.length > 3 && t.endsWith('s') && hay.includes(t.slice(0, -1))));
+                    if (!ok) return false;
                 }
                 return true;
             });
@@ -1094,7 +1097,10 @@
             const list = MOTO_PARTS_CATALOG.filter(p => {
                 if (!hasPlan && !p.freeSample) return false;
                 if (!query) return true;
-                return `${p.item} ${p.spec} ${p.cat}`.toLowerCase().includes(query);
+                const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const hay = norm(`${p.item} ${p.spec}`);
+                const toks = norm(query).split(/\s+/).filter(Boolean);
+                return toks.every(t => hay.includes(t) || (t.length > 3 && t.endsWith('es') && hay.includes(t.slice(0, -2))) || (t.length > 3 && t.endsWith('s') && hay.includes(t.slice(0, -1))));
             });
             document.getElementById('modalMotoCount').innerText = `${modalMotoSelected.size} repuestos seleccionados`;
             document.getElementById('modalMotoList').innerHTML = list.map(p => {

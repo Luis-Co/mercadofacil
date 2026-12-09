@@ -1588,15 +1588,30 @@
                 }
             }
 
+            const normalizeSearchText = (str) => String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+
+            const matchesProductSearch = (text, rawQuery) => {
+                if (!rawQuery) return true;
+                const normText = normalizeSearchText(text);
+                const tokens = normalizeSearchText(rawQuery).split(/\s+/).filter(Boolean);
+                return tokens.every(tok => {
+                    if (normText.includes(tok)) return true;
+                    if (tok.length > 3 && tok.endsWith('es') && normText.includes(tok.slice(0, -2))) return true;
+                    if (tok.length > 3 && tok.endsWith('s') && normText.includes(tok.slice(0, -1))) return true;
+                    return false;
+                });
+            };
+
             filteredData = allData.filter(d => {
                 const matchSuper = selectedSuper === 'Todos' || d.super === selectedSuper;
                 const matchCategory = selectedCategory === 'Todas' || d.categoria === selectedCategory;
 
-                // Coincidencia con la búsqueda en tiempo real (por título, nombre de artículo o categoría)
-                const matchSearch = !searchTerm ||
-                    (d.product_title && d.product_title.toLowerCase().includes(searchTerm)) ||
-                    (d.item && d.item.toLowerCase().includes(searchTerm)) ||
-                    (d.categoria && d.categoria.toLowerCase().includes(searchTerm));
+                // Coincidencia estricta por nombre/título del producto (sin incluir nombre de categoría para evitar falsos positivos como 'huevos' -> 'Lácteos y Huevos')
+                const productText = `${d.item || ''} ${d.product_title || ''}`;
+                const matchSearch = matchesProductSearch(productText, searchTerm);
 
                 if (!hasPlan) {
                     // Modo gratuito: solo se muestran los 6 productos de muestra en MásxMenos o MegaSuper
@@ -3952,11 +3967,17 @@
                 }
             });
 
+            const normModal = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const modalTokens = normModal(term).split(/\s+/).filter(Boolean);
+
             const filtered = uniqueCatalog.filter(u => {
-                if (term) {
-                    const matchName = u.item.toLowerCase().includes(term);
-                    const matchCat = u.categoria.toLowerCase().includes(term);
-                    return matchName || matchCat;
+                if (modalTokens.length > 0) {
+                    const normItem = normModal(u.item);
+                    return modalTokens.every(tok =>
+                        normItem.includes(tok) ||
+                        (tok.length > 3 && tok.endsWith('es') && normItem.includes(tok.slice(0, -2))) ||
+                        (tok.length > 3 && tok.endsWith('s') && normItem.includes(tok.slice(0, -1)))
+                    );
                 }
                 return true;
             });
